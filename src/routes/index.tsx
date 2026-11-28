@@ -61,13 +61,13 @@ function Catalog({ items }: { items: readonly Material[] }) {
   return <div className="rf-catalog rf-book-grid enf-catalog">{items.map(item => <article key={item.id}><PreviewImage item={item}/><div><h3>{item.title}</h3><p className="enf-count">{item.count}</p><p>{item.description}</p></div></article>)}</div>;
 }
 
-type Testimonial = { name: string; role?: string; quote: string };
+type Testimonial = { name: string; quote: string };
 
 // Exemplos fictícios, claramente identificados. Substituir por relatos autênticos autorizados quando disponíveis.
 const testimonials: readonly Testimonial[] = [
-  { name: "Memorização visual", role: "Exemplo fictício • não é relato de cliente", quote: "Em vez de tentar decorar textos longos, eu poderia usar os mapas ilustrados para relacionar os conceitos e revisar os pontos principais." },
-  { name: "Estudo organizado", role: "Exemplo fictício • não é relato de cliente", quote: "Com as apostilas divididas por módulos, eu teria uma maneira mais prática de organizar os assuntos do meu concurso." },
-  { name: "Revisão na rotina", role: "Exemplo fictício • não é relato de cliente", quote: "Eu poderia aproveitar os intervalos para revisar os mapas no celular e, depois, praticar com as questões e o gabarito comentado." },
+  { name: "Memorização visual", quote: "Em vez de tentar decorar textos longos, eu poderia usar os mapas ilustrados para relacionar os conceitos e revisar os pontos principais." },
+  { name: "Estudo organizado", quote: "Com as apostilas divididas por módulos, eu teria uma maneira mais prática de organizar os assuntos do meu concurso." },
+  { name: "Revisão na rotina", quote: "Eu poderia aproveitar os intervalos para revisar os mapas no celular e, depois, praticar com as questões e o gabarito comentado." },
 ];
 
 function Testimonials() {
@@ -76,13 +76,13 @@ function Testimonials() {
       <div className="rf-section-head">
         <p className="rf-kicker">EXPERIÊNCIA DE ESTUDO</p>
         <h2 id="titulo-depoimentos">Imagine como o kit pode ajudar nos seus estudos</h2>
-        <p>Três exemplos fictícios de uso do material. Não representam avaliações ou depoimentos de compradores reais.</p>
+        <p>Exemplos ilustrativos de como utilizar o kit na sua preparação.</p>
       </div>
       <div className="enf-testimonial-row" tabIndex={0} role="region" aria-label="Exemplos fictícios de experiências de estudo">
         {testimonials.map((item,index) => <article className="enf-testimonial-card" key={index}>
           <Quote size={28} aria-hidden="true"/>
           <blockquote>{item.quote}</blockquote>
-          <div className="enf-testimonial-person"><span className="enf-testimonial-initial" aria-hidden="true">{index + 1}</span><div><strong>{item.name}</strong>{item.role && <small>{item.role}</small>}</div></div>
+          <div className="enf-testimonial-person"><span className="enf-testimonial-initial" aria-hidden="true">{index + 1}</span><div><strong>{item.name}</strong></div></div>
         </article>)}
       </div>
     </div>
