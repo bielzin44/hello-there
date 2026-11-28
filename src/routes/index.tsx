@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { BookOpen, Brain, Check, ChevronDown, ClipboardList, FileText, Gift, Lock, MessageCircle, Quote, ShieldCheck, Stethoscope, Zap } from "lucide-react";
+import { BookOpen, Brain, Check, ChevronDown, ClipboardList, FileText, Gift, Lock, Quote, ShieldCheck, Stethoscope, Zap } from "lucide-react";
 
 export const Route = createFileRoute("/")({ component: EnfermagemLanding });
 
@@ -63,24 +63,28 @@ function Catalog({ items }: { items: readonly Material[] }) {
 
 type Testimonial = { name: string; role?: string; quote: string };
 
-// Add only authentic testimonials with permission to publish.
-const testimonials: readonly Testimonial[] = [];
+// Exemplos fictícios, claramente identificados. Substituir por relatos autênticos autorizados quando disponíveis.
+const testimonials: readonly Testimonial[] = [
+  { name: "Memorização visual", role: "Exemplo fictício • não é relato de cliente", quote: "Em vez de tentar decorar textos longos, eu poderia usar os mapas ilustrados para relacionar os conceitos e revisar os pontos principais." },
+  { name: "Estudo organizado", role: "Exemplo fictício • não é relato de cliente", quote: "Com as apostilas divididas por módulos, eu teria uma maneira mais prática de organizar os assuntos do meu concurso." },
+  { name: "Revisão na rotina", role: "Exemplo fictício • não é relato de cliente", quote: "Eu poderia aproveitar os intervalos para revisar os mapas no celular e, depois, praticar com as questões e o gabarito comentado." },
+];
 
 function Testimonials() {
   return <section id="depoimentos" className="rf-section enf-testimonials" aria-labelledby="titulo-depoimentos">
     <div className="rf-wrap">
       <div className="rf-section-head">
         <p className="rf-kicker">EXPERIÊNCIA DE ESTUDO</p>
-        <h2 id="titulo-depoimentos">Depoimentos sobre o material</h2>
-        <p>Um espaço para compartilhar experiências reais de quem utiliza o kit na preparação para concursos de Enfermagem.</p>
+        <h2 id="titulo-depoimentos">Imagine como o kit pode ajudar nos seus estudos</h2>
+        <p>Três exemplos fictícios de uso do material. Não representam avaliações ou depoimentos de compradores reais.</p>
       </div>
-      {testimonials.length > 0 ? <div className="enf-testimonial-row" tabIndex={0} role="region" aria-label="Depoimentos de leitores">
+      <div className="enf-testimonial-row" tabIndex={0} role="region" aria-label="Exemplos fictícios de experiências de estudo">
         {testimonials.map((item,index) => <article className="enf-testimonial-card" key={index}>
           <Quote size={28} aria-hidden="true"/>
           <blockquote>{item.quote}</blockquote>
-          <div className="enf-testimonial-person"><span className="enf-testimonial-initial" aria-hidden="true">{item.name.trim().slice(0,1).toUpperCase()}</span><div><strong>{item.name}</strong>{item.role && <small>{item.role}</small>}</div></div>
+          <div className="enf-testimonial-person"><span className="enf-testimonial-initial" aria-hidden="true">{index + 1}</span><div><strong>{item.name}</strong>{item.role && <small>{item.role}</small>}</div></div>
         </article>)}
-      </div> : <div className="enf-testimonial-empty"><MessageCircle size={28} aria-hidden="true"/><p>Os depoimentos serão publicados aqui assim que recebermos relatos autorizados de leitores do material.</p></div>}
+      </div>
     </div>
   </section>;
 }
