@@ -39,6 +39,12 @@ function PreviewImage({ item, variant = "cover", className = "" }: { item: Mater
   return <img className={className} src={`${asset}/${item.id}-${variant}.webp`} width={650} height={919} alt={`${variant === "cover" ? "Apresentação" : "Página interna"} — ${item.title}`} loading="lazy" onError={() => setFailed(true)}/>;
 }
 
+function NurseHero() {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <figure className="enf-hero-art" aria-label="Capas reais das apostilas"><PreviewImage item={books[0]} className="enf-hero-cover"/><div className="enf-hero-bonuses"><PreviewImage item={bonuses[0]}/><PreviewImage item={bonuses[3]}/></div></figure>;
+  return <figure className="enf-nurse-hero"><img src={`${asset}/enfermeira-kit.webp`} width={848} height={1060} alt="Ilustração publicitária de uma enfermeira segurando o kit de preparação para concursos" fetchPriority="high" onError={() => setFailed(true)}/><figcaption>Imagem ilustrativa. Os materiais são entregues em formato digital PDF.</figcaption></figure>;
+}
+
 function BuyButton({ compact = false }: { compact?: boolean }) {
   if (!checkout) {
     return compact ? <a className="rf-cta" href="#oferta"><span>Quero estudar com o kit</span><strong>{price}</strong></a> :
@@ -77,10 +83,7 @@ function EnfermagemLanding() {
             <ul className="enf-hero-benefits"><li><Check size={18} aria-hidden="true"/> 120 mapas mentais em 16 módulos</li><li><Check size={18} aria-hidden="true"/> 3 apostilas completas + 4 bônus</li><li><Check size={18} aria-hidden="true"/> Revise no celular ou imprima seus PDFs</li></ul><div className="rf-hero-actions"><BuyButton compact/></div>
             <p className="rf-trust"><ShieldCheck size={17} aria-hidden="true"/> Pagamento único de R$ 14,90 · Sem mensalidade · PDF digital</p>
           </div>
-          <figure className="enf-hero-art" aria-label="Apresentação das apostilas">
-            <PreviewImage item={books[0]} className="enf-hero-cover"/>
-            <div className="enf-hero-bonuses"><PreviewImage item={bonuses[0]}/><PreviewImage item={bonuses[3]}/></div>
-          </figure>
+          <NurseHero/>
         </div>
       </section>
 
