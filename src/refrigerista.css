@@ -805,3 +805,19 @@
 @media(max-width:900px) { .enf-site #bonus .enf-catalog article { flex-basis:calc((100% - 18px)/2); } }
 @media(max-width:660px) { .enf-site .enf-catalog { gap:10px; } .enf-site .enf-catalog article,.enf-site #bonus .enf-catalog article { flex-basis:calc((100% - 10px)/2); } .enf-site .enf-hero-benefits li { font-size:14px; } }
 @media(max-width:350px) { .enf-site .enf-catalog article,.enf-site #bonus .enf-catalog article { flex-basis:100%; } }
+
+/* Depoimentos: faixa horizontal, com rolagem acessível no celular. */
+.enf-site .enf-testimonials { background:linear-gradient(135deg,#fff8fb,#f4ecfa); border-block:1px solid var(--line); }
+.enf-site .enf-testimonial-row { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding:6px 4px 18px; scrollbar-width:thin; scrollbar-color:#d3a5c3 transparent; }
+.enf-site .enf-testimonial-card { flex:0 0 calc((100% - 32px)/3); min-width:0; box-sizing:border-box; display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:24px; border:1px solid var(--line); background:#fff; border-radius:20px; box-shadow:0 8px 22px #754b7310; scroll-snap-align:start; }
+.enf-site .enf-testimonial-card > svg { color:#a03f70; flex:none; }
+.enf-site .enf-testimonial-card blockquote { margin:0; color:var(--navy); font-size:15px; line-height:1.65; }
+.enf-site .enf-testimonial-person { display:flex; align-items:center; gap:10px; margin-top:auto; padding-top:10px; }
+.enf-site .enf-testimonial-initial { display:grid; place-items:center; width:42px; height:42px; flex:none; border-radius:50%; background:#f7e2ee; color:#88436b; font-weight:800; }
+.enf-site .enf-testimonial-person strong { display:block; font-size:14px; color:var(--navy); }
+.enf-site .enf-testimonial-person small { display:block; font-size:12px; color:var(--muted); }
+.enf-site .enf-testimonial-empty { max-width:620px; margin-inline:auto; padding:24px; text-align:center; border:1px solid var(--line); background:#fff; border-radius:20px; }
+.enf-site .enf-testimonial-empty svg { color:#88436b; margin:0 auto 10px; display:block; }
+.enf-site .enf-testimonial-empty p { color:var(--muted); }
+@media(max-width:900px) { .enf-site .enf-testimonial-card { flex-basis:calc((100% - 16px)/2); } }
+@media(max-width:600px) { .enf-site .enf-testimonial-card { flex-basis:min(86%,340px); padding:20px; } }
