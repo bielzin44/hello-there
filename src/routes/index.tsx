@@ -18,16 +18,16 @@ function checkoutUrl(value: string | undefined) {
 const checkout = checkoutUrl(import.meta.env["VITE_CAKTO_ENFERMAGEM_URL"]);
 
 const books = [
-  { id: "mapa-1", title: "Mapas Mentais — Parte 1", count: "44 mapas • 5 módulos", description: "SUS, ética, segurança, fundamentos, medicamentos e cálculos." },
-  { id: "mapa-2", title: "Mapas Mentais — Parte 2", count: "40 mapas • 5 módulos", description: "Imunização, vigilância, saúde do adulto e da pessoa idosa, mulher e criança, urgências." },
-  { id: "mapa-3", title: "Mapas Mentais — Parte 3", count: "36 mapas • 6 módulos", description: "Perioperatório, CME, hemoterapia, saúde mental, procedimentos, cálculos e assistência." },
+  { id: "mapa-1", title: "Mapas Mentais — Parte 1", count: "44 mapas • 5 módulos", description: "Construa sua base: SUS, ética, segurança do paciente, fundamentos, medicamentos e cálculos." },
+  { id: "mapa-2", title: "Mapas Mentais — Parte 2", count: "40 mapas • 5 módulos", description: "Revise imunização, vigilância, saúde do adulto, da pessoa idosa, da mulher e da criança, além de urgências." },
+  { id: "mapa-3", title: "Mapas Mentais — Parte 3", count: "36 mapas • 6 módulos", description: "Aprofunde a revisão de perioperatório, CME, hemoterapia, saúde mental, procedimentos e assistência." },
 ] as const;
 
 const bonuses = [
-  { id: "memoria", title: "Manual da Memorização em Enfermagem", count: "41 folhas", description: "Macetes, mnemônicos, associações visuais e 20 desafios com respostas." },
-  { id: "pegadinhas", title: "40 Pegadinhas Comentadas", count: "12 folhas", description: "Entenda as armadilhas das provas e aprenda a diferenciar conceitos parecidos." },
-  { id: "casos", title: "20 Casos Clínicos Simulados", count: "17 folhas", description: "Pratique a aplicação da teoria em situações de assistência com comentários." },
-  { id: "questoes", title: "60 Questões com Gabarito Comentado", count: "26 folhas", description: "Teste o que aprendeu e use os comentários para revisar seus erros." },
+  { id: "memoria", title: "Manual da Memorização em Enfermagem", count: "41 folhas", description: "Use macetes, associações e mnemônicos para fixar conceitos. Treine com 20 desafios e confira as respostas." },
+  { id: "pegadinhas", title: "40 Pegadinhas Comentadas", count: "12 folhas", description: "Treine sua atenção às alternativas que confundem candidatos e entenda por que conceitos semelhantes não são iguais." },
+  { id: "casos", title: "20 Casos Clínicos Simulados", count: "17 folhas", description: "Coloque o conhecimento em prática com situações simuladas e comentários que ajudam a compreender o raciocínio." },
+  { id: "questoes", title: "60 Questões com Gabarito Comentado", count: "26 folhas", description: "Descubra os pontos que ainda precisa revisar e aprenda com as explicações do gabarito." },
 ] as const;
 
 const materials = [...books, ...bonuses];
@@ -41,14 +41,14 @@ function PreviewImage({ item, variant = "cover", className = "" }: { item: Mater
 
 function BuyButton({ compact = false }: { compact?: boolean }) {
   if (!checkout) {
-    return compact ? <a className="rf-cta" href="#oferta"><span>Conheça o kit</span><strong>{price}</strong></a> :
+    return compact ? <a className="rf-cta" href="#oferta"><span>Quero estudar com o kit</span><strong>{price}</strong></a> :
       <><button className="rf-cta enf-unavailable" disabled>Compra temporariamente indisponível</button><p className="enf-checkout-note" role="status">O checkout ainda não está disponível.</p></>;
   }
-  return <a className="rf-cta rf-cta-full" href={checkout}><span>Quero meu kit completo</span>{compact && <strong>{price}</strong>}</a>;
+  return <a className="rf-cta rf-cta-full" href={checkout}><span>Quero meu kit de Enfermagem</span>{compact && <strong>{price}</strong>}</a>;
 }
 
 function OfferMarquee() {
-  return <div className="rf-topline" role="region" aria-label="Oferta especial"><div className="rf-offer-track" aria-hidden="true">{[0,1].map(copy => <div className="rf-offer-strip" key={copy}>{[0,1,2,3].map(n => <span className="rf-offer-message" key={n}>⚡ KIT COMPLETO • R$ 14,90 • PAGAMENTO ÚNICO</span>)}</div>)}</div></div>;
+  return <div className="rf-topline" role="region" aria-label="Oferta especial"><div className="rf-offer-track" aria-hidden="true">{[0,1].map(copy => <div className="rf-offer-strip" key={copy}>{[0,1,2,3].map(n => <span className="rf-offer-message" key={n}>⚡ 120 MAPAS MENTAIS + 4 BÔNUS • R$ 14,90 • PAGAMENTO ÚNICO</span>)}</div>)}</div></div>;
 }
 
 function Catalog({ items }: { items: readonly Material[] }) {
@@ -56,11 +56,11 @@ function Catalog({ items }: { items: readonly Material[] }) {
 }
 
 const faq = [
-  ["Para quem é este material?", "Para estudantes e candidatos a concursos de Técnico de Enfermagem que querem revisar conteúdos de forma visual. Consulte sempre o edital da sua prova."],
-  ["O material é físico?", "Não. São apostilas digitais em PDF, para consultar no celular, tablet ou computador e imprimir se desejar."],
-  ["Preciso pagar mensalidade?", "Não. O valor anunciado é de R$ 14,90 em pagamento único."],
-  ["O material garante aprovação?", "Não. É um apoio para seus estudos e não substitui o edital, as fontes oficiais, cursos ou treinamento profissional."],
-  ["Como recebo os PDFs?", "Após a confirmação da compra, siga as instruções de acesso enviadas pela plataforma de pagamento."],
+  ["Para quem é este material?", "O kit foi pensado especialmente para estudantes e candidatos a concursos de Técnico de Enfermagem que buscam uma revisão visual e organizada. Compare os módulos com o edital do seu concurso."],
+  ["O material é físico?", "Você recebe arquivos digitais em PDF, não livros físicos. Pode estudar pelo celular, tablet ou computador, ou imprimir as páginas que desejar."],
+  ["Preciso pagar mensalidade?", "Não! São R$ 14,90 pelo kit completo, em pagamento único, sem mensalidade."],
+  ["O material garante aprovação?", "O kit é um apoio para organizar e reforçar seus estudos. A aprovação depende da sua preparação e do concurso. Consulte o edital e as fontes oficiais."],
+  ["Como recebo os PDFs?", "Assim que a compra for confirmada, siga as instruções de acesso fornecidas pela plataforma de pagamento."],
 ];
 
 function EnfermagemLanding() {
@@ -71,11 +71,11 @@ function EnfermagemLanding() {
       <section id="topo" className="rf-hero" aria-labelledby="titulo-principal">
         <div className="rf-wrap rf-hero-grid">
           <div className="rf-hero-copy">
-            <p className="rf-kicker">ENFERMAGEM PARA CONCURSOS • TÉCNICO DE ENFERMAGEM</p>
-            <h1 id="titulo-principal">Estuda, estuda e na hora da prova <em>parece que esqueceu tudo?</em></h1>
-            <p className="rf-hero-deck">Revise os assuntos essenciais com <strong>120 mapas mentais ilustrados, 16 módulos e 4 bônus</strong>. Organize o conteúdo, pratique questões e reforce a memorização sem depender de resumos enormes.</p>
-            <div className="rf-hero-actions"><BuyButton compact/></div>
-            <p className="rf-trust"><ShieldCheck size={17} aria-hidden="true"/> Pagamento único · Material digital em PDF</p>
+            <p className="rf-kicker">PREPARAÇÃO VISUAL PARA CONCURSOS DE ENFERMAGEM</p>
+            <h1 id="titulo-principal">Você não precisa decorar apostilas enormes para <em>se preparar para seu concurso de Enfermagem.</em></h1>
+            <p className="rf-hero-deck">Transforme conteúdos difíceis em revisões visuais, organizadas e fáceis de consultar. Com <strong>120 mapas mentais ilustrados e 4 bônus inclusos no kit</strong>, você pode estudar, testar seus conhecimentos e identificar o que precisa revisar — mesmo com uma rotina corrida.</p>
+            <ul className="enf-hero-benefits"><li><Check size={18} aria-hidden="true"/> 120 mapas mentais em 16 módulos</li><li><Check size={18} aria-hidden="true"/> 3 apostilas completas + 4 bônus</li><li><Check size={18} aria-hidden="true"/> Revise no celular ou imprima seus PDFs</li></ul><div className="rf-hero-actions"><BuyButton compact/></div>
+            <p className="rf-trust"><ShieldCheck size={17} aria-hidden="true"/> Pagamento único de R$ 14,90 · Sem mensalidade · PDF digital</p>
           </div>
           <figure className="enf-hero-art" aria-label="Apresentação das apostilas">
             <PreviewImage item={books[0]} className="enf-hero-cover"/>
@@ -85,22 +85,23 @@ function EnfermagemLanding() {
       </section>
 
       <section id="amostras" className="rf-section rf-samples" aria-labelledby="titulo-amostras">
-        <div className="rf-wrap"><div className="rf-section-head"><h2 id="titulo-amostras">Veja o material por dentro</h2><p>Mapas mentais, fichas ilustradas, situações simuladas e questões para revisar de forma ativa.</p></div>
+        <div className="rf-wrap"><div className="rf-section-head"><h2 id="titulo-amostras">Veja como os assuntos ficam mais fáceis de visualizar</h2><p>Confira páginas reais das apostilas: esquemas coloridos, resumos visuais e exercícios comentados. É o conteúdo que você recebe, sem imagens genéricas.</p></div>
         <div className="rf-sample-window"><div className="rf-sample-track">{[false,true].map(clone => <div className="rf-sample-strip" key={String(clone)} aria-hidden={clone || undefined}>{materials.map(item => <PreviewImage key={item.id} item={item} variant="sample" className="rf-sample-page"/>)}</div>)}</div></div>
-        <div className="rf-field-examples"><div className="rf-section-head"><h3>Estude, pratique e revise</h3></div><div className="rf-steps"><p><BookOpen size={18} aria-hidden="true"/> Revise os mapas</p><p><ClipboardList size={18} aria-hidden="true"/> Resolva questões</p><p><Brain size={18} aria-hidden="true"/> Reforce sua memória</p></div></div></div>
+        <div className="rf-field-examples"><div className="rf-section-head"><h3>Um jeito mais organizado de estudar em 3 passos</h3></div><div className="rf-steps"><p><BookOpen size={18} aria-hidden="true"/> Entenda com os mapas</p><p><ClipboardList size={18} aria-hidden="true"/> Pratique com questões</p><p><Brain size={18} aria-hidden="true"/> Revise seus pontos fracos</p></div></div></div>
       </section>
-      <section id="cadernos" className="rf-section" aria-labelledby="titulo-cadernos"><div className="rf-wrap"><div className="rf-section-head"><p className="rf-kicker">MATERIAL PRINCIPAL</p><h2 id="titulo-cadernos">120 mapas mentais em 3 apostilas</h2><p>16 módulos organizados em três partes para facilitar a revisão do núcleo comum e da trilha específica.</p></div><Catalog items={books}/></div></section>
-      <section id="bonus" className="rf-section rf-bonus" aria-labelledby="titulo-bonus"><div className="rf-wrap"><div className="rf-section-head"><p className="rf-kicker">JÁ INCLUÍDOS NO PREÇO</p><h2 id="titulo-bonus">4 bônus para estudar com mais estratégia</h2><p>Memorize os conceitos, reconheça pegadinhas, pratique situações clínicas e corrija seus erros.</p></div><Catalog items={bonuses}/></div></section>
-      <section id="oferta" className="rf-section rf-offer" aria-labelledby="titulo-oferta"><div className="rf-wrap"><div className="rf-section-head"><h2 id="titulo-oferta">Tudo em um único plano</h2><p>Leve os 120 mapas mentais e todos os bônus desta oferta, sem mensalidades.</p></div>
+      <section className="rf-section enf-method" aria-labelledby="titulo-metodo"><div className="rf-wrap"><div className="rf-section-head"><p className="rf-kicker">ESTUDE COM UM OBJETIVO</p><h2 id="titulo-metodo">Chega de reler o mesmo conteúdo sem saber se aprendeu</h2><p>Entre trabalho, estágio e rotina pessoal, nem sempre sobra tempo para montar resumos. O kit reúne ferramentas para aproveitar melhor seus momentos de estudo.</p></div><div className="enf-method-grid"><article><Brain size={30} aria-hidden="true"/><h3>Visualize antes de memorizar</h3><p>Encontre relações entre os conceitos com mapas mentais e esquemas ilustrados.</p></article><article><ClipboardList size={30} aria-hidden="true"/><h3>Treine o raciocínio de prova</h3><p>Resolva questões e situações simuladas para descobrir onde ainda tem dúvidas.</p></article><article><BookOpen size={30} aria-hidden="true"/><h3>Revise com mais direção</h3><p>Volte aos temas que errou, em vez de recomeçar toda a matéria.</p></article></div><div className="enf-method-action"><a className="rf-cta" href="#oferta">Quero conhecer o kit completo</a></div></div></section>
+      <section id="cadernos" className="rf-section" aria-labelledby="titulo-cadernos"><div className="rf-wrap"><div className="rf-section-head"><p className="rf-kicker">SEU MATERIAL PRINCIPAL</p><h2 id="titulo-cadernos">120 mapas mentais para guiar suas revisões</h2><p>Três apostilas e 16 módulos para organizar seu estudo do núcleo comum aos assuntos específicos. Consulte o tema que precisa revisar, sem procurar informações em várias fontes ao mesmo tempo.</p></div><Catalog items={books}/></div></section>
+      <section id="bonus" className="rf-section rf-bonus" aria-labelledby="titulo-bonus"><div className="rf-wrap"><div className="rf-section-head"><p className="rf-kicker">4 BÔNUS INCLUÍDOS NO KIT</p><h2 id="titulo-bonus">Além dos mapas, você recebe 4 ferramentas para praticar e fixar</h2><p>Não fique apenas na leitura. Use os bônus para reforçar a memória, entender pegadinhas, aplicar o conteúdo em casos simulados e corrigir seus erros.</p></div><Catalog items={bonuses}/></div></section>
+      <section id="oferta" className="rf-section rf-offer" aria-labelledby="titulo-oferta"><div className="rf-wrap"><div className="rf-section-head"><h2 id="titulo-oferta">Seu kit completo de preparação por apenas R$ 14,90</h2><p>Receba as três apostilas e os quatro bônus em um único pagamento. São sete materiais digitais para complementar seus estudos, sem assinatura.</p></div>
         <div className="rf-offer-grid enf-single-offer"><article className="rf-price-card rf-price-card-full">
           <span className="rf-plan-badge"><Gift size={14} aria-hidden="true"/> Kit completo</span>
-          <div className="rf-price-card-head"><h3>Enfermagem para Concursos</h3><p className="rf-plan-description">Material principal + 4 bônus em PDF</p><div className="rf-plan-payment"><p className="rf-plan-price">{price}</p><p className="rf-pay-info">Pagamento único</p></div></div>
+          <div className="rf-price-card-head"><h3>Enfermagem para Concursos</h3><p className="rf-plan-description">7 materiais digitais • Mapas, memória e prática</p><div className="rf-plan-payment"><p className="rf-plan-price">{price}</p><p className="rf-pay-info">Pagamento único</p></div></div>
           <div className="rf-price-card-body"><h4><BookOpen size={18} aria-hidden="true"/> 120 mapas mentais • 16 módulos</h4><ul className="rf-plan-list" aria-label="Apostilas incluídas">{books.map(item => <li key={item.id}><Check size={16} aria-hidden="true"/>{item.title}</li>)}</ul>
           <div className="rf-plan-bonuses"><h4><Gift size={18} aria-hidden="true"/> 4 bônus inclusos</h4><ul className="rf-plan-list" aria-label="Bônus incluídos">{bonuses.map(item => <li key={item.id}><Check size={16} aria-hidden="true"/>{item.title}</li>)}</ul></div></div>
           <div className="rf-plan-checkout"><BuyButton/><p className="rf-plan-badges"><span><Lock size={11} aria-hidden="true"/> Compra segura</span><span><ShieldCheck size={11} aria-hidden="true"/> Garantia legal de 7 dias</span><span><Zap size={11} aria-hidden="true"/> Produto digital</span></p></div>
         </article></div></div></section>
-      <section className="rf-section rf-faq" aria-labelledby="titulo-duvidas"><div className="rf-wrap"><div className="rf-section-head"><h2 id="titulo-duvidas">Dúvidas frequentes</h2></div>{faq.map(([question,answer]) => <details key={question}><summary>{question}<ChevronDown size={20} aria-hidden="true"/></summary><p>{answer}</p></details>)}</div></section>
+      <section className="rf-section rf-faq" aria-labelledby="titulo-duvidas"><div className="rf-wrap"><div className="rf-section-head"><h2 id="titulo-duvidas">Tudo o que você precisa saber antes de adquirir</h2></div>{faq.map(([question,answer]) => <details key={question}><summary>{question}<ChevronDown size={20} aria-hidden="true"/></summary><p>{answer}</p></details>)}</div></section>
     </main>
-    <footer className="rf-footer"><div className="rf-wrap"><span><Stethoscope size={18} aria-hidden="true"/> Enfermagem para Concursos</span><span><FileText size={17} aria-hidden="true"/> Material educacional digital • Não substitui protocolos clínicos</span></div></footer>
+    <footer className="rf-footer"><div className="rf-wrap"><span><Stethoscope size={18} aria-hidden="true"/> Enfermagem para Concursos</span><span><FileText size={17} aria-hidden="true"/> Material educacional para revisão de concursos • Consulte fontes oficiais e protocolos vigentes</span></div></footer>
   </div>;
 }
