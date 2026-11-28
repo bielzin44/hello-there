@@ -66,7 +66,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            Voltar ao início
           </a>
         </div>
       </div>
@@ -79,17 +79,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Mapa Visual do Técnico Refrigerista | 6 cadernos e 10 bônus" },
+      { title: "Enfermagem para Concursos | 120 mapas mentais + 4 bônus" },
       {
         name: "description",
         content:
-          "Encontre o sintoma e saiba o que verificar primeiro. Escolha entre 6 cadernos técnicos e o pacote completo, com os 6 cadernos e 10 bônus em PDF.",
+          "120 mapas mentais em 16 módulos e 4 bônus de memorização, pegadinhas, casos clínicos e questões. Kit digital por R$ 14,90.",
       },
-      { property: "og:title", content: "Mapa Visual do Técnico Refrigerista" },
+      { property: "og:title", content: "Enfermagem para Concursos" },
       {
         property: "og:description",
         content:
-          "6 cadernos e 10 bônus em PDF para consultar diagnósticos de refrigeração em campo.",
+          "120 mapas mentais ilustrados e 4 bônus em PDF para revisar Técnico de Enfermagem.",
       },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "pt_BR" },
@@ -100,7 +100,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "stylesheet", href: refrigeristaCss },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/enfermagem.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,
