@@ -15,7 +15,7 @@ function checkoutUrl(value: string | undefined) {
       !url.username && !url.password ? url.href : null;
   } catch { return null; }
 }
-const checkout = checkoutUrl(import.meta.env["VITE_CAKTO_ENFERMAGEM_URL"]);
+const checkout = checkoutUrl("https://pay.cakto.com.br/kyktq3b");
 
 const books = [
   { id: "mapa-1", title: "Mapas Mentais — Parte 1", count: "44 mapas • 5 módulos", description: "Construa sua base: SUS, ética, segurança do paciente, fundamentos, medicamentos e cálculos." },
