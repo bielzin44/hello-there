@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { BookOpen, Brain, Check, ChevronDown, ClipboardList, FileText, Gift, Lock, ShieldCheck, Stethoscope, Zap } from "lucide-react";
+import { BookOpen, Brain, Check, ChevronDown, ClipboardList, FileText, Gift, Lock, MessageCircle, Quote, ShieldCheck, Stethoscope, Zap } from "lucide-react";
 
 export const Route = createFileRoute("/")({ component: EnfermagemLanding });
 
@@ -61,6 +61,30 @@ function Catalog({ items }: { items: readonly Material[] }) {
   return <div className="rf-catalog rf-book-grid enf-catalog">{items.map(item => <article key={item.id}><PreviewImage item={item}/><div><h3>{item.title}</h3><p className="enf-count">{item.count}</p><p>{item.description}</p></div></article>)}</div>;
 }
 
+type Testimonial = { name: string; role?: string; quote: string };
+
+// Add only authentic testimonials with permission to publish.
+const testimonials: readonly Testimonial[] = [];
+
+function Testimonials() {
+  return <section id="depoimentos" className="rf-section enf-testimonials" aria-labelledby="titulo-depoimentos">
+    <div className="rf-wrap">
+      <div className="rf-section-head">
+        <p className="rf-kicker">EXPERIÊNCIA DE ESTUDO</p>
+        <h2 id="titulo-depoimentos">Depoimentos sobre o material</h2>
+        <p>Um espaço para compartilhar experiências reais de quem utiliza o kit na preparação para concursos de Enfermagem.</p>
+      </div>
+      {testimonials.length > 0 ? <div className="enf-testimonial-row" tabIndex={0} role="region" aria-label="Depoimentos de leitores">
+        {testimonials.map((item,index) => <article className="enf-testimonial-card" key={index}>
+          <Quote size={28} aria-hidden="true"/>
+          <blockquote>{item.quote}</blockquote>
+          <div className="enf-testimonial-person"><span className="enf-testimonial-initial" aria-hidden="true">{item.name.trim().slice(0,1).toUpperCase()}</span><div><strong>{item.name}</strong>{item.role && <small>{item.role}</small>}</div></div>
+        </article>)}
+      </div> : <div className="enf-testimonial-empty"><MessageCircle size={28} aria-hidden="true"/><p>Os depoimentos serão publicados aqui assim que recebermos relatos autorizados de leitores do material.</p></div>}
+    </div>
+  </section>;
+}
+
 const faq = [
   ["Para quem é este material?", "O kit foi pensado especialmente para estudantes e candidatos a concursos de Técnico de Enfermagem que buscam uma revisão visual e organizada. Compare os módulos com o edital do seu concurso."],
   ["O material é físico?", "Você recebe arquivos digitais em PDF, não livros físicos. Pode estudar pelo celular, tablet ou computador, ou imprimir as páginas que desejar."],
@@ -95,6 +119,7 @@ function EnfermagemLanding() {
       <section className="rf-section enf-method" aria-labelledby="titulo-metodo"><div className="rf-wrap"><div className="rf-section-head"><p className="rf-kicker">ESTUDE COM UM OBJETIVO</p><h2 id="titulo-metodo">Chega de reler o mesmo conteúdo sem saber se aprendeu</h2><p>Entre trabalho, estágio e rotina pessoal, nem sempre sobra tempo para montar resumos. O kit reúne ferramentas para aproveitar melhor seus momentos de estudo.</p></div><div className="enf-method-grid"><article><Brain size={30} aria-hidden="true"/><h3>Visualize antes de memorizar</h3><p>Encontre relações entre os conceitos com mapas mentais e esquemas ilustrados.</p></article><article><ClipboardList size={30} aria-hidden="true"/><h3>Treine o raciocínio de prova</h3><p>Resolva questões e situações simuladas para descobrir onde ainda tem dúvidas.</p></article><article><BookOpen size={30} aria-hidden="true"/><h3>Revise com mais direção</h3><p>Volte aos temas que errou, em vez de recomeçar toda a matéria.</p></article></div><div className="enf-method-action"><a className="rf-cta" href="#oferta">Quero conhecer o kit completo</a></div></div></section>
       <section id="cadernos" className="rf-section" aria-labelledby="titulo-cadernos"><div className="rf-wrap"><div className="rf-section-head"><p className="rf-kicker">SEU MATERIAL PRINCIPAL</p><h2 id="titulo-cadernos">120 mapas mentais para guiar suas revisões</h2><p>Três apostilas e 16 módulos para organizar seu estudo do núcleo comum aos assuntos específicos. Consulte o tema que precisa revisar, sem procurar informações em várias fontes ao mesmo tempo.</p></div><Catalog items={books}/></div></section>
       <section id="bonus" className="rf-section rf-bonus" aria-labelledby="titulo-bonus"><div className="rf-wrap"><div className="rf-section-head"><p className="rf-kicker">4 BÔNUS INCLUÍDOS NO KIT</p><h2 id="titulo-bonus">Além dos mapas, você recebe 4 ferramentas para praticar e fixar</h2><p>Não fique apenas na leitura. Use os bônus para reforçar a memória, entender pegadinhas, aplicar o conteúdo em casos simulados e corrigir seus erros.</p></div><Catalog items={bonuses}/></div></section>
+      <Testimonials/>
       <section id="oferta" className="rf-section rf-offer" aria-labelledby="titulo-oferta"><div className="rf-wrap"><div className="rf-section-head"><h2 id="titulo-oferta">Seu kit completo de preparação por apenas R$ 14,90</h2><p>Receba as três apostilas e os quatro bônus em um único pagamento. São sete materiais digitais para complementar seus estudos, sem assinatura.</p></div>
         <div className="rf-offer-grid enf-single-offer"><article className="rf-price-card rf-price-card-full">
           <span className="rf-plan-badge"><Gift size={14} aria-hidden="true"/> Kit completo</span>
