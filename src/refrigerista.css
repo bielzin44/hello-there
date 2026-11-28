@@ -756,3 +756,20 @@
   .enf-site .enf-catalog h3 { font-size: 18px; }
 }
 @media (max-width: 350px) { .enf-site .enf-catalog { grid-template-columns: 1fr; } }
+
+/* Nova copy e vitrine da Enfermagem */
+.enf-site .enf-hero-benefits { list-style:none; padding:0; margin:18px auto; display:grid; gap:9px; width:fit-content; max-width:100%; text-align:left; }
+.enf-site .enf-hero-benefits li { display:flex; align-items:center; gap:10px; font-weight:650; font-size:clamp(14px,2.5vw,16px); color:#56304f; }
+.enf-site .enf-hero-benefits svg { flex:none; color:#93416f; }
+.enf-site .enf-method { background:linear-gradient(145deg,#fff8fb,#f6effc); }
+.enf-site .enf-method-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; text-align:left; }
+.enf-site .enf-method-grid article { background:white; border:1px solid var(--line); border-radius:20px; padding:24px; box-shadow:0 8px 24px #754b7310; }
+.enf-site .enf-method-grid svg { color:#a03f70; margin-bottom:8px; }
+.enf-site .enf-method-grid h3 { font-size:1.15rem; margin:0 0 7px; }
+.enf-site .enf-method-grid p { color:var(--muted); line-height:1.6; margin:0; }
+.enf-site .enf-method-action { display:flex; justify-content:center; margin-top:24px; }
+.enf-site .enf-nurse-hero { display:block; max-width:580px; width:100%; margin:0 auto; }
+.enf-site .enf-nurse-hero img { display:block; width:100%; height:auto; border-radius:26px; box-shadow:0 18px 48px #80527426; border:1px solid #edcfe2; }
+.enf-site .enf-nurse-hero figcaption { margin-top:8px; text-align:center; color:var(--muted); font-size:11px; }
+@media(min-width:900px) { .enf-site .rf-hero-grid { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:clamp(24px,4vw,54px); align-items:center; text-align:left; } .enf-site .rf-hero-copy { text-align:left; } .enf-site .rf-hero h1 { font-size:clamp(2.35rem,3.8vw,3.8rem); margin-inline:0; } .enf-site .rf-hero-deck { margin-inline:0; } .enf-site .enf-hero-benefits { margin-inline:0; } .enf-site .rf-hero-actions,.enf-site .rf-trust { justify-content:flex-start; } }
+@media(max-width:760px) { .enf-site .enf-method-grid { grid-template-columns:1fr; gap:10px; } .enf-site .enf-method-grid article { padding:18px; } .enf-site .enf-nurse-hero img { border-radius:18px; } }
