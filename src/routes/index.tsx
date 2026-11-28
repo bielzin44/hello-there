@@ -42,7 +42,7 @@ function PreviewImage({ item, variant = "cover", className = "" }: { item: Mater
 function NurseHero() {
   const [failed, setFailed] = useState(false);
   if (failed) return <figure className="enf-hero-art" aria-label="Capas reais das apostilas"><PreviewImage item={books[0]} className="enf-hero-cover"/><div className="enf-hero-bonuses"><PreviewImage item={bonuses[0]}/><PreviewImage item={bonuses[3]}/></div></figure>;
-  return <figure className="enf-nurse-hero"><img src={`${asset}/enfermeira-kit.webp`} width={848} height={1060} alt="Ilustração publicitária de uma enfermeira segurando o kit de preparação para concursos" fetchPriority="high" onError={() => setFailed(true)}/><figcaption>Imagem ilustrativa. Os materiais são entregues em formato digital PDF.</figcaption></figure>;
+  return <figure className="enf-nurse-hero"><img src={`${asset}/enfermeira-kit.webp`} width={848} height={1060} alt="Ilustração publicitária de uma enfermeira segurando o kit de preparação para concursos" fetchPriority="high" onError={() => setFailed(true)}/></figure>;
 }
 
 function BuyButton({ compact = false }: { compact?: boolean }) {
