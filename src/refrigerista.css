@@ -773,3 +773,35 @@
 .enf-site .enf-nurse-hero figcaption { margin-top:8px; text-align:center; color:var(--muted); font-size:11px; }
 @media(min-width:900px) { .enf-site .rf-hero-grid { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:clamp(24px,4vw,54px); align-items:center; text-align:left; } .enf-site .rf-hero-copy { text-align:left; } .enf-site .rf-hero h1 { font-size:clamp(2.35rem,3.8vw,3.8rem); margin-inline:0; } .enf-site .rf-hero-deck { margin-inline:0; } .enf-site .enf-hero-benefits { margin-inline:0; } .enf-site .rf-hero-actions,.enf-site .rf-trust { justify-content:flex-start; } }
 @media(max-width:760px) { .enf-site .enf-method-grid { grid-template-columns:1fr; gap:10px; } .enf-site .enf-method-grid article { padding:18px; } .enf-site .enf-nurse-hero img { border-radius:18px; } }
+
+/* Enfermagem — alinhamento central e simetria em todos os tamanhos. */
+.enf-site .rf-hero-grid { justify-items:center; align-items:center; text-align:center; }
+.enf-site .rf-hero-copy { width:100%; max-width:780px; min-width:0; margin-inline:auto; text-align:center; }
+.enf-site .rf-hero h1 { margin-inline:auto; text-align:center; text-wrap:balance; }
+.enf-site .rf-hero .rf-hero-deck { margin-inline:auto; text-align:center; }
+.enf-site .enf-hero-benefits { display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; max-width:100%; padding:0; margin:18px auto 0; list-style:none; text-align:center; gap:10px; }
+.enf-site .enf-hero-benefits li { display:flex; align-items:center; justify-content:center; gap:8px; width:fit-content; max-width:100%; margin:0 auto; padding:0; text-align:left; line-height:1.4; }
+.enf-site .enf-hero-benefits li svg { display:block; position:static; flex:0 0 18px; width:18px; height:18px; margin:0; }
+.enf-site .rf-hero-actions,.enf-site .rf-hero .rf-trust { justify-content:center; text-align:center; }
+.enf-site .rf-hero .rf-trust { flex-wrap:wrap; }
+.enf-site .enf-hero-art,.enf-site .enf-nurse-hero { margin-inline:auto; justify-self:center; }
+.enf-site .rf-section-head { width:100%; max-width:880px; margin-inline:auto; text-align:center; }
+.enf-site .enf-method-grid { justify-items:stretch; align-items:stretch; text-align:center; }
+.enf-site .enf-method-grid article { display:flex; flex-direction:column; align-items:center; text-align:center; }
+.enf-site .enf-method-grid article svg { display:block; margin:0 auto 12px; }
+.enf-site .enf-method-grid article h3 { text-align:center; }
+.enf-site .enf-catalog { display:flex; flex-wrap:wrap; align-items:stretch; justify-content:center; gap:18px; }
+.enf-site .enf-catalog article { box-sizing:border-box; flex:0 1 calc((100% - 36px)/3); min-width:0; align-items:center; text-align:center; }
+.enf-site #bonus .enf-catalog article { flex-basis:calc((100% - 54px)/4); }
+.enf-site .enf-catalog article > div { width:100%; margin-inline:auto; text-align:center; }
+.enf-site .enf-catalog article img { margin-inline:auto; }
+.enf-site .enf-single-offer { width:100%; margin-inline:auto; justify-items:stretch; }
+.enf-site .rf-price-card-body .rf-plan-list { width:fit-content; max-width:100%; margin:13px auto 0; text-align:left; }
+.enf-site .rf-price-card-body .rf-plan-list li { justify-content:flex-start; text-align:left; }
+.enf-site .rf-plan-checkout .rf-cta { margin-inline:auto; }
+.enf-site .rf-faq summary { padding-inline:30px; text-align:center; }
+.enf-site .rf-faq summary svg { inset-inline-end:5px; }
+@media(max-width:1099px) { .enf-site .rf-hero-grid { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:900px) { .enf-site #bonus .enf-catalog article { flex-basis:calc((100% - 18px)/2); } }
+@media(max-width:660px) { .enf-site .enf-catalog { gap:10px; } .enf-site .enf-catalog article,.enf-site #bonus .enf-catalog article { flex-basis:calc((100% - 10px)/2); } .enf-site .enf-hero-benefits li { font-size:14px; } }
+@media(max-width:350px) { .enf-site .enf-catalog article,.enf-site #bonus .enf-catalog article { flex-basis:100%; } }
