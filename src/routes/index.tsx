@@ -1,139 +1,53 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { BookOpen, Brain, Check, ChevronDown, ClipboardList, FileText, Gift, Lock, Quote, ShieldCheck, Stethoscope, Zap } from "lucide-react";
+import { Globe2, Compass, Plane, Map, BookOpen, Printer, Download, ShieldCheck, Check, Gift, ArrowRight, Flag, Star } from "lucide-react";
+import { useState, useEffect } from "react";
 
-export const Route = createFileRoute("/")({ component: EnfermagemLanding });
+export const Route = createFileRoute("/")({
+  head: () => ({meta: [{title: "Missão Volta ao Mundo | Uma aventura educativa"}, {name:"description",content:"Descubra o mundo em família com atividades educativas para imprimir."}]}),
+  component: WorldLanding,
+});
 
-const asset = "/images/enfermagem";
-const price = "R$ 14,90";
-
-function checkoutUrl(value: string | undefined) {
-  if (!value) return null;
-  try {
-    const url = new URL(value.trim());
-    return url.origin === "https://pay.cakto.com.br" && url.pathname.length > 1 &&
-      !url.username && !url.password ? url.href : null;
-  } catch { return null; }
-}
-const checkout = checkoutUrl("https://pay.cakto.com.br/kyktq3b_1386149");
-
-const books = [
-  { id: "mapa-1", title: "Mapas Mentais — Parte 1", count: "44 mapas • 5 módulos", description: "Construa sua base: SUS, ética, segurança do paciente, fundamentos, medicamentos e cálculos." },
-  { id: "mapa-2", title: "Mapas Mentais — Parte 2", count: "40 mapas • 5 módulos", description: "Revise imunização, vigilância, saúde do adulto, da pessoa idosa, da mulher e da criança, além de urgências." },
-  { id: "mapa-3", title: "Mapas Mentais — Parte 3", count: "36 mapas • 6 módulos", description: "Aprofunde a revisão de perioperatório, CME, hemoterapia, saúde mental, procedimentos e assistência." },
-] as const;
-
-const bonuses = [
-  { id: "memoria", title: "Manual da Memorização em Enfermagem", count: "41 folhas", description: "Use macetes, associações e mnemônicos para fixar conceitos. Treine com 20 desafios e confira as respostas." },
-  { id: "pegadinhas", title: "40 Pegadinhas Comentadas", count: "12 folhas", description: "Treine sua atenção às alternativas que confundem candidatos e entenda por que conceitos semelhantes não são iguais." },
-  { id: "casos", title: "20 Casos Clínicos Simulados", count: "17 folhas", description: "Coloque o conhecimento em prática com situações simuladas e comentários que ajudam a compreender o raciocínio." },
-  { id: "questoes", title: "60 Questões com Gabarito Comentado", count: "26 folhas", description: "Descubra os pontos que ainda precisa revisar e aprenda com as explicações do gabarito." },
-] as const;
-
-const materials = [...books, ...bonuses];
-type Material = (typeof materials)[number];
-
-function PreviewImage({ item, variant = "cover", className = "" }: { item: Material; variant?: "cover" | "sample"; className?: string }) {
-  const [failed, setFailed] = useState(false);
-  if (failed) return <div className={`enf-image-placeholder ${className}`} role="img" aria-label={`Prévia de ${item.title} não disponível`}><BookOpen aria-hidden="true" size={32}/><strong>{item.title}</strong><small>{item.count}</small><span>Prévia indisponível</span></div>;
-  return <img className={className} src={`${asset}/${item.id}-${variant}.webp`} width={650} height={919} alt={`${variant === "cover" ? "Apresentação" : "Página interna"} — ${item.title}`} loading="lazy" onError={() => setFailed(true)}/>;
-}
-
-function NurseHero() {
-  const [failed, setFailed] = useState(false);
-  if (failed) return <figure className="enf-hero-art" aria-label="Capas reais das apostilas"><PreviewImage item={books[0]} className="enf-hero-cover"/><div className="enf-hero-bonuses"><PreviewImage item={bonuses[0]}/><PreviewImage item={bonuses[3]}/></div></figure>;
-  return <figure className="enf-nurse-hero"><img src={`${asset}/enfermeira-kit.webp`} width={848} height={1060} alt="Ilustração publicitária de uma enfermeira segurando o kit de preparação para concursos" fetchPriority="high" onError={() => setFailed(true)}/></figure>;
-}
-
-function BuyButton({ compact = false }: { compact?: boolean }) {
-  if (!checkout) {
-    return compact ? <a className="rf-cta" href="#oferta"><span>Quero estudar com o kit</span><strong>{price}</strong></a> :
-      <><button className="rf-cta enf-unavailable" disabled>Compra temporariamente indisponível</button><p className="enf-checkout-note" role="status">O checkout ainda não está disponível.</p></>;
-  }
-  return <a className="rf-cta rf-cta-full" href={checkout}><span>Quero meu kit de Enfermagem</span>{compact && <strong>{price}</strong>}</a>;
-}
-
-function OfferMarquee() {
-  return <div className="rf-topline" role="region" aria-label="Oferta especial"><div className="rf-offer-track" aria-hidden="true">{[0,1].map(copy => <div className="rf-offer-strip" key={copy}>{[0,1,2,3].map(n => <span className="rf-offer-message" key={n}>⚡ 120 MAPAS MENTAIS + 4 BÔNUS • R$ 14,90 • PAGAMENTO ÚNICO</span>)}</div>)}</div></div>;
-}
-
-function Catalog({ items }: { items: readonly Material[] }) {
-  return <div className="rf-catalog rf-book-grid enf-catalog">{items.map(item => <article key={item.id}><PreviewImage item={item}/><div><h3>{item.title}</h3><p className="enf-count">{item.count}</p><p>{item.description}</p></div></article>)}</div>;
-}
-
-type Testimonial = { name: string; quote: string };
-
-// Exemplos fictícios, claramente identificados. Substituir por relatos autênticos autorizados quando disponíveis.
-const testimonials: readonly Testimonial[] = [
-  { name: "Memorização visual", quote: "Em vez de tentar decorar textos longos, eu poderia usar os mapas ilustrados para relacionar os conceitos e revisar os pontos principais." },
-  { name: "Estudo organizado", quote: "Com as apostilas divididas por módulos, eu teria uma maneira mais prática de organizar os assuntos do meu concurso." },
-  { name: "Revisão na rotina", quote: "Eu poderia aproveitar os intervalos para revisar os mapas no celular e, depois, praticar com as questões e o gabarito comentado." },
+const bonus = [
+ ["🌎","Missão pelo Brasil","Explore os estados e o Distrito Federal."],
+ ["📖","Pequeno Explorador","Descubra histórias do Brasil."],
+ ["❓","Quiz de conhecimentos","Perguntas para brincar e aprender."],
+ ["🚩","Álbum de bandeiras","Conheça as cores e símbolos dos países."],
+ ["✏️","Atividades extras","Desafios para continuar explorando."],
+ ["🧩","Jogo da memória","Aprenda enquanto se diverte."],
+ ["👑","Personagens históricos","Conheça figuras da história."],
+ ["🏛️","Jogos de história","Descobertas em formato de brincadeira."],
+ ["🎁","Surpresa educativa","Um espaço para novas descobertas."],
 ];
-
-function Testimonials() {
-  return <section id="depoimentos" className="rf-section enf-testimonials" aria-labelledby="titulo-depoimentos">
-    <div className="rf-wrap">
-      <div className="rf-section-head">
-        <p className="rf-kicker">EXPERIÊNCIA DE ESTUDO</p>
-        <h2 id="titulo-depoimentos">Imagine como o kit pode ajudar nos seus estudos</h2>
-        <p>Exemplos ilustrativos de como utilizar o kit na sua preparação.</p>
-      </div>
-      <div className="enf-testimonial-row" tabIndex={0} role="region" aria-label="Exemplos fictícios de experiências de estudo">
-        {testimonials.map((item,index) => <article className="enf-testimonial-card" key={index}>
-          <Quote size={28} aria-hidden="true"/>
-          <blockquote>{item.quote}</blockquote>
-          <div className="enf-testimonial-person"><span className="enf-testimonial-initial" aria-hidden="true">{index + 1}</span><div><strong>{item.name}</strong></div></div>
-        </article>)}
-      </div>
-    </div>
-  </section>;
-}
-
-const faq = [
-  ["Para quem é este material?", "O kit foi pensado especialmente para estudantes e candidatos a concursos de Técnico de Enfermagem que buscam uma revisão visual e organizada. Compare os módulos com o edital do seu concurso."],
-  ["O material é físico?", "Você recebe arquivos digitais em PDF, não livros físicos. Pode estudar pelo celular, tablet ou computador, ou imprimir as páginas que desejar."],
-  ["Preciso pagar mensalidade?", "Não! São R$ 14,90 pelo kit completo, em pagamento único, sem mensalidade."],
-  ["O material garante aprovação?", "O kit é um apoio para organizar e reforçar seus estudos. A aprovação depende da sua preparação e do concurso. Consulte o edital e as fontes oficiais."],
-  ["Como recebo os PDFs?", "Assim que a compra for confirmada, siga as instruções de acesso fornecidas pela plataforma de pagamento."],
+const checkout = {essential:"",complete:""};
+const samples = [
+ {name:"Conhecendo o mundo",emoji:"🌍",prompt:"Qual continente você gostaria de conhecer?",items:["América","África","Ásia","Europa","Oceania","Antártida"]},
+ {name:"Bandeiras e cores",emoji:"🚩",prompt:"Observe as bandeiras e descubra seus países.",items:["🇧🇷 Brasil","🇯🇵 Japão","🇫🇷 França","🇨🇦 Canadá"]},
+ {name:"Diário de viagem",emoji:"🧭",prompt:"Imagine uma viagem. O que você levaria?",items:["Meu destino: ______","Minha descoberta: ______","Meu desenho: ______"]},
 ];
-
-function EnfermagemLanding() {
-  return <div className="rf-site enf-site">
-    <a className="rf-skip" href="#conteudo-principal">Pular para o conteúdo</a>
-    <header className="rf-header"><OfferMarquee/></header>
-    <main id="conteudo-principal">
-      <section id="topo" className="rf-hero" aria-labelledby="titulo-principal">
-        <div className="rf-wrap rf-hero-grid">
-          <div className="rf-hero-copy">
-            <p className="rf-kicker">PREPARAÇÃO VISUAL PARA CONCURSOS DE ENFERMAGEM</p>
-            <h1 id="titulo-principal">Você não precisa decorar apostilas enormes para <em>se preparar para seu concurso de Enfermagem.</em></h1>
-            <p className="rf-hero-deck">Transforme conteúdos difíceis em revisões visuais, organizadas e fáceis de consultar. Com <strong>120 mapas mentais ilustrados e 4 bônus inclusos no kit</strong>, você pode estudar, testar seus conhecimentos e identificar o que precisa revisar — mesmo com uma rotina corrida.</p>
-            <ul className="enf-hero-benefits"><li><Check size={18} aria-hidden="true"/> 120 mapas mentais em 16 módulos</li><li><Check size={18} aria-hidden="true"/> 3 apostilas completas + 4 bônus</li><li><Check size={18} aria-hidden="true"/> Revise no celular ou imprima seus PDFs</li></ul><div className="rf-hero-actions"><BuyButton compact/></div>
-            <p className="rf-trust"><ShieldCheck size={17} aria-hidden="true"/> Pagamento único de R$ 14,90 · Sem mensalidade · PDF digital</p>
-          </div>
-          <NurseHero/>
-        </div>
-      </section>
-
-      <section id="amostras" className="rf-section rf-samples" aria-labelledby="titulo-amostras">
-        <div className="rf-wrap"><div className="rf-section-head"><h2 id="titulo-amostras">Veja como os assuntos ficam mais fáceis de visualizar</h2><p>Confira páginas reais das apostilas: esquemas coloridos, resumos visuais e exercícios comentados. É o conteúdo que você recebe, sem imagens genéricas.</p></div>
-        <div className="rf-sample-window"><div className="rf-sample-track">{[false,true].map(clone => <div className="rf-sample-strip" key={String(clone)} aria-hidden={clone || undefined}>{materials.map(item => <PreviewImage key={item.id} item={item} variant="sample" className="rf-sample-page"/>)}</div>)}</div></div>
-        <div className="rf-field-examples"><div className="rf-section-head"><h3>Um jeito mais organizado de estudar em 3 passos</h3></div><div className="rf-steps"><p><BookOpen size={18} aria-hidden="true"/> Entenda com os mapas</p><p><ClipboardList size={18} aria-hidden="true"/> Pratique com questões</p><p><Brain size={18} aria-hidden="true"/> Revise seus pontos fracos</p></div></div></div>
-      </section>
-      <section className="rf-section enf-method" aria-labelledby="titulo-metodo"><div className="rf-wrap"><div className="rf-section-head"><p className="rf-kicker">ESTUDE COM UM OBJETIVO</p><h2 id="titulo-metodo">Chega de reler o mesmo conteúdo sem saber se aprendeu</h2><p>Entre trabalho, estágio e rotina pessoal, nem sempre sobra tempo para montar resumos. O kit reúne ferramentas para aproveitar melhor seus momentos de estudo.</p></div><div className="enf-method-grid"><article><Brain size={30} aria-hidden="true"/><h3>Visualize antes de memorizar</h3><p>Encontre relações entre os conceitos com mapas mentais e esquemas ilustrados.</p></article><article><ClipboardList size={30} aria-hidden="true"/><h3>Treine o raciocínio de prova</h3><p>Resolva questões e situações simuladas para descobrir onde ainda tem dúvidas.</p></article><article><BookOpen size={30} aria-hidden="true"/><h3>Revise com mais direção</h3><p>Volte aos temas que errou, em vez de recomeçar toda a matéria.</p></article></div><div className="enf-method-action"><a className="rf-cta" href="#oferta">Quero conhecer o kit completo</a></div></div></section>
-      <section id="cadernos" className="rf-section" aria-labelledby="titulo-cadernos"><div className="rf-wrap"><div className="rf-section-head"><p className="rf-kicker">SEU MATERIAL PRINCIPAL</p><h2 id="titulo-cadernos">120 mapas mentais para guiar suas revisões</h2><p>Três apostilas e 16 módulos para organizar seu estudo do núcleo comum aos assuntos específicos. Consulte o tema que precisa revisar, sem procurar informações em várias fontes ao mesmo tempo.</p></div><Catalog items={books}/></div></section>
-      <section id="bonus" className="rf-section rf-bonus" aria-labelledby="titulo-bonus"><div className="rf-wrap"><div className="rf-section-head"><p className="rf-kicker">4 BÔNUS INCLUÍDOS NO KIT</p><h2 id="titulo-bonus">Além dos mapas, você recebe 4 ferramentas para praticar e fixar</h2><p>Não fique apenas na leitura. Use os bônus para reforçar a memória, entender pegadinhas, aplicar o conteúdo em casos simulados e corrigir seus erros.</p></div><Catalog items={bonuses}/></div></section>
-      <Testimonials/>
-      <section id="oferta" className="rf-section rf-offer" aria-labelledby="titulo-oferta"><div className="rf-wrap"><div className="rf-section-head"><h2 id="titulo-oferta">Seu kit completo de preparação por apenas R$ 14,90</h2><p>Receba as três apostilas e os quatro bônus em um único pagamento. São sete materiais digitais para complementar seus estudos, sem assinatura.</p></div>
-        <div className="rf-offer-grid enf-single-offer"><article className="rf-price-card rf-price-card-full">
-          <span className="rf-plan-badge"><Gift size={14} aria-hidden="true"/> Kit completo</span>
-          <div className="rf-price-card-head"><h3>Enfermagem para Concursos</h3><p className="rf-plan-description">7 materiais digitais • Mapas, memória e prática</p><div className="rf-plan-payment"><p className="rf-plan-price">{price}</p><p className="rf-pay-info">Pagamento único</p></div></div>
-          <div className="rf-price-card-body"><h4><BookOpen size={18} aria-hidden="true"/> 120 mapas mentais • 16 módulos</h4><ul className="rf-plan-list" aria-label="Apostilas incluídas">{books.map(item => <li key={item.id}><Check size={16} aria-hidden="true"/>{item.title}</li>)}</ul>
-          <div className="rf-plan-bonuses"><h4><Gift size={18} aria-hidden="true"/> 4 bônus inclusos</h4><ul className="rf-plan-list" aria-label="Bônus incluídos">{bonuses.map(item => <li key={item.id}><Check size={16} aria-hidden="true"/>{item.title}</li>)}</ul></div></div>
-          <div className="rf-plan-checkout"><BuyButton/><p className="rf-plan-badges"><span><Lock size={11} aria-hidden="true"/> Compra segura</span><span><ShieldCheck size={11} aria-hidden="true"/> Garantia legal de 7 dias</span><span><Zap size={11} aria-hidden="true"/> Produto digital</span></p></div>
-        </article></div></div></section>
-      <section className="rf-section rf-faq" aria-labelledby="titulo-duvidas"><div className="rf-wrap"><div className="rf-section-head"><h2 id="titulo-duvidas">Tudo o que você precisa saber antes de adquirir</h2></div>{faq.map(([question,answer]) => <details key={question}><summary>{question}<ChevronDown size={20} aria-hidden="true"/></summary><p>{answer}</p></details>)}</div></section>
-    </main>
-    <footer className="rf-footer"><div className="rf-wrap"><span><Stethoscope size={18} aria-hidden="true"/> Enfermagem para Concursos</span><span><FileText size={17} aria-hidden="true"/> Material educacional para revisão de concursos • Consulte fontes oficiais e protocolos vigentes</span></div></footer>
-  </div>;
+function Cover({title,emoji,color="#e6a940"}:{title:string;emoji:string;color?:string}){
+ return <div className="mw-cover" style={{background:color}}><span>COLEÇÃO EDUCATIVA</span><div className="mw-cover-icon">{emoji}</div><strong>{title}</strong><small>Ilustração conceitual</small></div>;
 }
+function WorldLanding(){
+ const [sample,setSample]=useState(0);
+ const [paused,setPaused]=useState(false);
+ useEffect(()=>{if(paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return; const timer=window.setInterval(()=>setSample(s=>(s+1)%samples.length),4000);return()=>window.clearInterval(timer)},[paused]);
+ const current=samples[sample];
+ return <div className="mw">
+ <style>{css}</style>
+ <header className="mw-strip">✦ UMA AVENTURA EDUCATIVA PARA DESCOBRIR O MUNDO ✦</header>
+ <nav className="mw-wrap mw-nav"><a href="#inicio" className="mw-brand"><Compass/> Missão <b>Volta ao Mundo</b></a><a className="mw-nav-link" href="#oferta">Ver opções <ArrowRight size={16}/></a></nav>
+ <main id="inicio">
+ <section className="mw-hero"><div className="mw-wrap mw-hero-grid"><div><span className="mw-tag"><Plane size={16}/> PASSAPORTE PARA A CURIOSIDADE</span><h1>O mundo inteiro cabe na <em>imaginação do seu filho.</em></h1><p>Transforme momentos em família em uma aventura de descobertas com atividades educativas sobre países, bandeiras, culturas e geografia, prontas para imprimir.</p><div className="mw-chips"><span><Check/> Aprender brincando</span><span><Check/> Sem depender de telas</span><span><Check/> PDF digital</span></div><a className="mw-btn" href="#oferta">Quero começar a aventura <ArrowRight/></a><small className="mw-trust"><ShieldCheck size={16}/> Pagamento único · Garantia de 7 dias</small></div>
+ <div className="mw-art"><div className="mw-orbit"/><Globe2 className="mw-globe" strokeWidth={.85}/><Plane className="mw-plane"/><span className="mw-stamp">EXPLORE<br/>O MUNDO</span><div className="mw-books"><Cover title="Missão Volta ao Mundo" emoji="🌍" color="#f5cf69"/><Cover title="Passaporte do Explorador" emoji="🧭" color="#c7e2d4"/><Cover title="Bandeiras do Mundo" emoji="🚩" color="#f6b6a0"/></div></div></div></section>
+ <div className="mw-wrap mw-stats"><div><Globe2/><strong>195 países</strong><span>Para descobrir</span></div><div><BookOpen/><strong>Aprendizado visual</strong><span>Atividades educativas</span></div><div><Printer/><strong>Imprima em casa</strong><span>Use no seu ritmo</span></div></div>
+ <section className="mw-wrap mw-section"><div className="mw-heading"><span className="mw-eyebrow">A PRIMEIRA MISSÃO</span><h2>Troque mais um momento de tela por uma descoberta.</h2><p>Uma proposta para despertar a curiosidade das crianças e criar experiências de aprendizado junto com a família.</p></div><div className="mw-three">{[[Download,"Baixe","Receba o material em formato digital."],[Printer,"Imprima","Escolha as atividades que deseja utilizar."],[Compass,"Explore","Descubra novos lugares e converse sobre o mundo."]].map(([Icon,title,desc],i)=>{const I=Icon as typeof Download;return <article className="mw-step" key={i}><span>0{i+1}</span><I size={35}/><h3>{String(title)}</h3><p>{String(desc)}</p></article>})}</div></section>
+ <section className="mw-sample-bg"><div className="mw-wrap mw-section mw-sample-grid"><div><span className="mw-eyebrow">POR DENTRO DA IDEIA</span><h2>Uma viagem diferente a cada atividade.</h2><p>Explore exemplos ilustrativos de como as atividades podem ser apresentadas. As páginas abaixo são demonstrações conceituais, não amostras do PDF final.</p><div className="mw-dots">{samples.map((s,i)=><button key={s.name} aria-label={s.name} aria-pressed={i===sample} onClick={()=>{setSample(i);setPaused(true)}} className={i===sample?"active":""}/>)}</div><button className="mw-pause" onClick={()=>setPaused(p=>!p)}>{paused?"Reproduzir":"Pausar"} demonstração</button></div><div className="mw-paper" key={current.name}><small>DIÁRIO DO PEQUENO EXPLORADOR</small><div className="mw-paper-emoji">{current.emoji}</div><h3>{current.name}</h3><p>{current.prompt}</p><div className="mw-paper-items">{current.items.map(item=><div key={item}>{item}</div>)}</div><small>MODELO ILUSTRATIVO</small></div></div></section>
+ <section className="mw-wrap mw-section"><div className="mw-heading"><span className="mw-eyebrow">MAIS DESTINOS, MAIS DESCOBERTAS</span><h2>Uma coleção para pequenos exploradores</h2><p>Proposta de composição do kit completo, sujeita à confirmação do conteúdo final.</p></div><div className="mw-catalog">{bonus.map(([emoji,title,desc],i)=><article key={title}><Cover title={title} emoji={emoji} color={["#f5cf69","#c7e2d4","#f6b6a0"][i%3]}/><div><span className="mw-mini">EXTRA {String(i+1).padStart(2,"0")}</span><h3>{title}</h3><p>{desc}</p></div></article>)}</div></section>
+ <section className="mw-offer" id="oferta"><div className="mw-wrap mw-section"><div className="mw-heading"><span className="mw-eyebrow">ESCOLHA SEU PASSAPORTE</span><h2>Qual será a próxima aventura?</h2><p>Material digital · Pagamento único · Sem mensalidade</p></div><div className="mw-plans">{[{title:"Explorador essencial",price:"14,90",items:["Missão Volta ao Mundo","Atividades educativas para imprimir"],url:checkout.essential},{title:"Expedição completa",price:"27,00",items:["Tudo do plano essencial",...bonus.map(b=>b[1])],url:checkout.complete}].map((plan,i)=><article className={"mw-plan "+(i?"mw-featured":"")} key={plan.title}>{i===1&&<div className="mw-ribbon"><Star size={15}/> COLEÇÃO COMPLETA</div>}<span className="mw-plan-icon">{i?"🧳":"🧭"}</span><h3>{plan.title}</h3><div className="mw-price"><small>R$</small> {plan.price}</div><p>Pagamento único</p><ul>{plan.items.map(item=><li key={item}><Check size={18}/>{item}</li>)}</ul>{plan.url?<a href={plan.url} className="mw-btn">Escolher este plano <ArrowRight/></a>:<button className="mw-btn" disabled>Checkout em configuração</button>}<small>Oferta preliminar — valores e composição a confirmar.</small></article>)}</div><div className="mw-guarantee"><ShieldCheck size={48}/><div><h3>7 dias de garantia</h3><p>Material digital com direito de arrependimento nos termos aplicáveis.</p></div></div></div></section>
+ <section className="mw-wrap mw-section mw-faq"><div className="mw-heading"><h2>Perguntas frequentes</h2></div>{[["É um produto físico?","Não, a proposta é entregar arquivos digitais em PDF para impressão."],["Preciso de uma impressora?","Você pode imprimir em casa ou em uma gráfica de sua preferência."],["Como recebo o material?","Após a confirmação do pagamento, siga as instruções da plataforma de compra. O checkout ainda precisa ser configurado."],["É uma assinatura?","Não. A proposta é de pagamento único."],["Posso utilizar com meu filho?","Sim. A proposta é de aprendizado acompanhado, respeitando o ritmo da criança."]].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
+ </main><footer className="mw-footer"><div className="mw-wrap"><Compass/> Missão Volta ao Mundo · Material educativo digital</div></footer><a className="mw-mobile-cta" href="#oferta">Conhecer os planos <ArrowRight size={18}/></a>
+ </div>
+}
+const css = `
+.mw{--ink:#143b40;--cream:#fff9ec;--teal:#146c61;--gold:#f4ca61;--muted:#52696a;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.55;overflow:hidden}.mw *{box-sizing:border-box}.mw a{text-decoration:none;color:inherit}.mw h1,.mw h2,.mw h3,.mw p{margin:0}.mw h1,.mw h2,.mw h3{line-height:1.13;letter-spacing:-.035em;font-weight:800}.mw h1{font-size:clamp(2.5rem,5.5vw,4.8rem);margin:22px 0}.mw h1 em{font-style:normal;color:var(--teal)}.mw h2{font-size:clamp(1.9rem,4vw,3.2rem)}.mw h3{font-size:1.25rem}.mw p{color:var(--muted);margin-top:12px}.mw-wrap{max-width:1140px;margin:auto;padding-inline:24px}.mw-strip{text-align:center;background:var(--ink);color:#fff4d3;padding:10px;font-size:11px;font-weight:800;letter-spacing:.12em}.mw-nav{display:flex;align-items:center;justify-content:space-between;padding-block:22px}.mw-brand,.mw-nav-link,.mw-tag,.mw-trust,.mw-chips span{display:flex;align-items:center;gap:8px}.mw-brand{font-weight:700;font-size:17px}.mw-brand b{color:var(--teal)}.mw-nav-link{font-size:14px;font-weight:700}.mw-hero{padding:50px 0 70px;background:radial-gradient(ellipse at 85% 45%,#f6e5ae,transparent 55%)}.mw-hero-grid,.mw-sample-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}.mw-tag,.mw-eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--teal)}.mw-tag{display:inline-flex;padding:8px 12px;background:#e4ecdb;border-radius:100px}.mw-hero p{font-size:18px;max-width:530px}.mw-chips{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0;font-size:13px;font-weight:700}.mw-chips svg{width:15px;color:var(--teal)}.mw-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--teal);color:white!important;border:0;border-radius:14px;padding:17px 24px;font-weight:800;box-shadow:0 5px 0 #0e4b44;transition:transform .2s;cursor:pointer}.mw-btn:hover{transform:translateY(-2px)}.mw-btn:disabled{opacity:.65;cursor:not-allowed;transform:none}.mw-trust{margin-top:18px;color:var(--muted);font-size:12px}.mw-art{position:relative;min-height:440px;display:flex;align-items:center;justify-content:center;isolation:isolate}.mw-orbit{position:absolute;width:90%;aspect-ratio:1;border:2px dashed #b79850;border-radius:50%;z-index:-1;opacity:.5}.mw-globe{position:absolute;width:75%;height:75%;color:#89b4a4;opacity:.7;top:0;z-index:-1}.mw-plane{position:absolute;top:6%;right:8%;width:60px;height:60px;transform:rotate(-12deg);color:var(--teal)}.mw-stamp{position:absolute;top:11%;left:0;border:3px double #b66c43;border-radius:50%;padding:17px;text-align:center;font-size:11px;font-weight:900;color:#b66c43;transform:rotate(-15deg)}.mw-books{display:flex;align-items:center;justify-content:center;width:100%;padding-top:70px}.mw-cover{width:100%;aspect-ratio: .73;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 10px;text-align:center;border-radius:5px 10px 10px 5px;border-left:7px solid #0002;box-shadow:6px 8px 0 #e6dfce,10px 15px 24px #143b4026;color:var(--ink)}.mw-cover>span,.mw-cover small{font-size:8px;letter-spacing:.08em;font-weight:700}.mw-cover strong{font-size:clamp(12px,2vw,24px);line-height:1.15}.mw-cover-icon{font-size:clamp(30px,5vw,64px)}.mw-books .mw-cover{width:36%;flex-shrink:0}.mw-books .mw-cover:first-child{transform:rotate(-12deg) translateX(12px);z-index:1}.mw-books .mw-cover:nth-child(2){z-index:2;transform:translateY(-22px)}.mw-books .mw-cover:last-child{transform:rotate(12deg) translateX(-12px)}.mw-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:-22px;position:relative}.mw-stats>div{background:white;padding:22px;border:1px solid #e7e1d4;border-radius:16px;display:grid;gap:4px;text-align:center;justify-items:center}.mw-stats svg{color:var(--teal)}.mw-stats span{font-size:12px;color:var(--muted)}.mw-section{padding-block:76px}.mw-heading{text-align:center;max-width:730px;margin:0 auto 36px}.mw-heading h2{margin-top:10px}.mw-three,.mw-catalog{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.mw-step{position:relative;background:white;border:1px solid #e7e1d4;border-radius:20px;padding:28px}.mw-step>span{position:absolute;right:22px;top:12px;color:#e6d7b5;font-size:32px;font-weight:800}.mw-step svg{color:var(--teal);margin-bottom:16px}.mw-sample-bg{background:#dcebe2}.mw-sample-grid h2{margin-top:12px}.mw-paper{background:white;min-height:360px;border:1px solid #d7d5c9;box-shadow:10px 10px 0 #adc9b8;border-radius:8px;padding:30px;text-align:center;animation:mw-in .3s ease-out}.mw-paper small{font-size:10px;letter-spacing:.12em;color:var(--teal)}.mw-paper-emoji{font-size:56px}.mw-paper-items{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:24px 0}.mw-paper-items div{border:1px dashed #b1c5bc;padding:12px 5px;border-radius:8px;font-size:14px}.mw-dots{display:flex;gap:9px;margin-top:25px}.mw-dots button{width:12px;height:12px;border:0;border-radius:50%;background:#9eb5a7;cursor:pointer}.mw-dots button.active{background:var(--teal);width:26px;border-radius:10px}.mw-pause{border:0;background:none;text-decoration:underline;font-size:12px;padding:12px 0;cursor:pointer}.mw-catalog article{background:white;border:1px solid #e7e1d4;border-radius:16px;padding:24px;display:flex;gap:18px;align-items:center}.mw-catalog .mw-cover{width:35%;flex-shrink:0;padding:8px 4px}.mw-catalog .mw-cover strong{font-size:11px}.mw-catalog .mw-cover-icon{font-size:28px}.mw-catalog .mw-cover small,.mw-catalog .mw-cover>span{font-size:5px}.mw-catalog h3{font-size:17px}.mw-catalog p{font-size:13px}.mw-mini{font-size:10px;color:var(--teal);font-weight:800}.mw-offer{background:#143b40;scroll-margin-top:12px;color:white}.mw-offer .mw-heading p,.mw-offer .mw-eyebrow{color:#d3e6d7}.mw-plans{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:850px;margin:auto;align-items:stretch}.mw-plan{position:relative;background:white;color:var(--ink);padding:32px;border-radius:24px;display:flex;flex-direction:column;align-items:flex-start}.mw-featured{border:3px solid var(--gold)}.mw-ribbon{display:flex;align-items:center;gap:7px;background:var(--gold);border-radius:8px;padding:7px 12px;font-size:11px;font-weight:900;margin-bottom:14px}.mw-plan-icon{font-size:36px}.mw-price{font-size:54px;letter-spacing:-.06em;font-weight:900;line-height:1.2;margin-top:10px}.mw-price small{font-size:20px}.mw-plan ul{list-style:none;padding:0;margin:24px 0;flex:1}.mw-plan li{display:flex;align-items:flex-start;gap:8px;padding:7px 0;font-size:14px}.mw-plan li svg{flex-shrink:0;color:var(--teal)}.mw-plan .mw-btn{width:100%;font-size:14px}.mw-plan>small{font-size:11px;margin-top:16px;color:var(--muted)}.mw-guarantee{display:flex;align-items:center;gap:18px;max-width:650px;margin:40px auto 0;padding:22px;border:1px solid #ffffff35;border-radius:16px}.mw-guarantee svg{color:var(--gold);flex-shrink:0}.mw-guarantee p{color:#d3e6d7}.mw-faq{max-width:850px}.mw-faq details{border-bottom:1px solid #ded9cc;padding:18px 0}.mw-faq summary{font-weight:700;cursor:pointer}.mw-footer{background:#e9e4d7;padding:28px 0;font-size:13px}.mw-footer .mw-wrap{display:flex;gap:10px;align-items:center}.mw-mobile-cta{display:none}@keyframes mw-in{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(max-width:760px){.mw-wrap{padding-inline:18px}.mw-nav{padding-block:16px}.mw-brand{font-size:13px}.mw-brand svg{width:20px}.mw-nav-link{font-size:12px}.mw-hero{padding:22px 0 42px}.mw-hero-grid,.mw-sample-grid{grid-template-columns:1fr;gap:20px}.mw-hero-grid{text-align:center}.mw-hero h1{font-size:clamp(34px,9vw,48px)}.mw-hero p{font-size:16px}.mw-chips,.mw-trust{justify-content:center}.mw-art{min-height:300px;max-width:440px;margin:auto;width:100%}.mw-books{padding:48px 12px 0}.mw-stats{gap:6px}.mw-stats>div{padding:12px 5px;font-size:12px}.mw-stats span{font-size:10px}.mw-section{padding-block:46px}.mw-three,.mw-catalog,.mw-plans{grid-template-columns:1fr}.mw-catalog article{padding:16px}.mw-catalog .mw-cover{width:100px}.mw-plan{padding:24px}.mw-mobile-cta{display:flex;position:fixed;bottom:0;left:0;right:0;justify-content:center;gap:10px;align-items:center;background:var(--teal);color:white!important;font-weight:800;z-index:99;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}.mw-footer{padding-bottom:85px}}@media(prefers-reduced-motion:reduce){.mw *{animation:none!important;transition:none!important}}
+`;
