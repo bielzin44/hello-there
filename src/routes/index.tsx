@@ -1,129 +1,302 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useId, useState } from "react";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Gift, Heart, Lock, Printer, ShieldCheck, Sparkles, Star, TreePine, ImagePlus, Pencil, PartyPopper, CalendarDays, PlayCircle, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Download, Gift, Heart, Lock, Palette, Pencil, PlayCircle, Printer, Scissors, ShieldCheck, Sparkles, Star, TreePine, X } from "lucide-react";
 
 export const Route = createFileRoute("/")({
-  head: () => ({meta:[{title:"Natal em Personagens | Transforme fotos em lembranças natalinas"},{name:"description",content:"Personalize personagens de Natal no Canva e crie lembranças, decorações e momentos em família."}]}),
-  component:NatalLanding,
+  head: () => ({meta:[{title:"Mini Livrinhos para Colorir | Especial de Natal"},{name:"description",content:"Uma folha A4, um mini livrinho e muitas possibilidades de diversão. Conheça os kits de atividades para imprimir."}]}),
+  component: Landing,
 });
 
-// Preços de referência; preencher somente com os checkouts autorizados do novo produto.
-const plans = [
- {name:"Kit Básico",price:"R$ 10,00",tag:"Para começar a criar",url:""},
- {name:"Kit Premium",price:"R$ 27,00",tag:"Coleção completa",url:""},
+// Composição e preços da página de referência; validar inventário, entrega e direitos comerciais antes de habilitar compras.
+// Não usar os checkouts de terceiros.
+const checkout = { basic:"", full:"" };
+type Preview = {title:string;category:string;src:string};
+const themes: Preview[] = [
+  {
+    "title": "Feliz Natal",
+    "category": "Natal",
+    "src": "/images/natal/tema-01.webp"
+  },
+  {
+    "title": "Natal divertido",
+    "category": "Natal",
+    "src": "/images/natal/tema-02.webp"
+  },
+  {
+    "title": "Renas do Natal",
+    "category": "Natal",
+    "src": "/images/natal/tema-03.webp"
+  },
+  {
+    "title": "Papai Noel e amigos",
+    "category": "Natal",
+    "src": "/images/natal/tema-04.webp"
+  },
+  {
+    "title": "Árvore e boneco de neve",
+    "category": "Natal",
+    "src": "/images/natal/tema-05.webp"
+  },
+  {
+    "title": "Papai Noel clássico",
+    "category": "Natal",
+    "src": "/images/natal/tema-06.webp"
+  },
+  {
+    "title": "Mickey e Minnie de Natal",
+    "category": "Natal",
+    "src": "/images/natal/tema-07.webp"
+  },
+  {
+    "title": "Árvore e enfeites",
+    "category": "Natal",
+    "src": "/images/natal/tema-08.webp"
+  },
+  {
+    "title": "Papai Noel para colorir",
+    "category": "Natal",
+    "src": "/images/natal/tema-09.webp"
+  },
+  {
+    "title": "Natal na neve",
+    "category": "Natal",
+    "src": "/images/natal/tema-10.webp"
+  },
+  {
+    "title": "Natal Kawaii",
+    "category": "Natal",
+    "src": "/images/natal/tema-11.webp"
+  },
+  {
+    "title": "Natal Fofo",
+    "category": "Natal",
+    "src": "/images/natal/tema-12.webp"
+  },
+  {
+    "title": "Among Us de Natal",
+    "category": "Natal",
+    "src": "/images/natal/tema-13.webp"
+  },
+  {
+    "title": "Sinos e enfeites de Natal",
+    "category": "Natal",
+    "src": "/images/natal/tema-14.webp"
+  },
+  {
+    "title": "Cartões de Natal",
+    "category": "Natal",
+    "src": "/images/natal/tema-15.webp"
+  },
+  {
+    "title": "Barbie",
+    "category": "Princesas",
+    "src": "/images/natal/tema-16.webp"
+  },
+  {
+    "title": "Moana",
+    "category": "Princesas",
+    "src": "/images/natal/tema-17.webp"
+  },
+  {
+    "title": "Frozen",
+    "category": "Princesas",
+    "src": "/images/natal/tema-18.webp"
+  },
+  {
+    "title": "Pequena Sereia",
+    "category": "Princesas",
+    "src": "/images/natal/tema-19.webp"
+  },
+  {
+    "title": "Branca de Neve",
+    "category": "Princesas",
+    "src": "/images/natal/tema-20.webp"
+  },
+  {
+    "title": "Pocahontas",
+    "category": "Princesas",
+    "src": "/images/natal/tema-21.webp"
+  },
+  {
+    "title": "Valente",
+    "category": "Princesas",
+    "src": "/images/natal/tema-22.webp"
+  },
+  {
+    "title": "A Bela e a Fera",
+    "category": "Princesas",
+    "src": "/images/natal/tema-23.webp"
+  },
+  {
+    "title": "Enrolados",
+    "category": "Princesas",
+    "src": "/images/natal/tema-24.webp"
+  },
+  {
+    "title": "Aladdin",
+    "category": "Princesas",
+    "src": "/images/natal/tema-25.webp"
+  },
+  {
+    "title": "Batman",
+    "category": "Heróis",
+    "src": "/images/natal/tema-26.webp"
+  },
+  {
+    "title": "Ben 10",
+    "category": "Heróis",
+    "src": "/images/natal/tema-27.webp"
+  },
+  {
+    "title": "Homem-Aranha",
+    "category": "Heróis",
+    "src": "/images/natal/tema-28.webp"
+  },
+  {
+    "title": "Dragon Ball",
+    "category": "Heróis",
+    "src": "/images/natal/tema-29.webp"
+  },
+  {
+    "title": "Homem de Ferro",
+    "category": "Heróis",
+    "src": "/images/natal/tema-30.webp"
+  },
+  {
+    "title": "Jovens Titãs",
+    "category": "Heróis",
+    "src": "/images/natal/tema-31.webp"
+  },
+  {
+    "title": "Bob Esponja",
+    "category": "Desenhos e personagens",
+    "src": "/images/natal/tema-32.webp"
+  },
+  {
+    "title": "Bluey",
+    "category": "Desenhos e personagens",
+    "src": "/images/natal/tema-33.webp"
+  },
+  {
+    "title": "Carros",
+    "category": "Desenhos e personagens",
+    "src": "/images/natal/tema-34.webp"
+  },
+  {
+    "title": "Masha e o Urso",
+    "category": "Desenhos e personagens",
+    "src": "/images/natal/tema-35.webp"
+  },
+  {
+    "title": "Coraline",
+    "category": "Desenhos e personagens",
+    "src": "/images/natal/tema-36.webp"
+  },
+  {
+    "title": "Meninas Poderosas",
+    "category": "Desenhos e personagens",
+    "src": "/images/natal/tema-37.webp"
+  },
+  {
+    "title": "Rei Leão",
+    "category": "Desenhos e personagens",
+    "src": "/images/natal/tema-38.webp"
+  },
+  {
+    "title": "Detona Ralph",
+    "category": "Desenhos e personagens",
+    "src": "/images/natal/tema-39.webp"
+  },
+  {
+    "title": "Hello Kitty",
+    "category": "Desenhos e personagens",
+    "src": "/images/natal/tema-40.webp"
+  },
+  {
+    "title": "Divertida Mente",
+    "category": "Desenhos e personagens",
+    "src": "/images/natal/tema-41.webp"
+  },
+  {
+    "title": "Peppa Pig",
+    "category": "Desenhos e personagens",
+    "src": "/images/natal/tema-42.webp"
+  },
+  {
+    "title": "Kuromi",
+    "category": "Desenhos e personagens",
+    "src": "/images/natal/tema-43.webp"
+  },
+  {
+    "title": "Minecraft",
+    "category": "Jogos",
+    "src": "/images/natal/tema-44.webp"
+  },
+  {
+    "title": "Super Mario",
+    "category": "Jogos",
+    "src": "/images/natal/tema-45.webp"
+  },
+  {
+    "title": "Minecraft — construção",
+    "category": "Jogos",
+    "src": "/images/natal/tema-46.webp"
+  }
 ];
-const characters = [
- {name:"Meninas elfas",kind:"elf-girl",color:"#f9d9e0"},
- {name:"Meninos elfos",kind:"elf-boy",color:"#d9efda"},
- {name:"Papai Noel",kind:"santa",color:"#f9ded6"},
- {name:"Mamãe Noel",kind:"mrs",color:"#f8e1aa"},
- {name:"Duendes",kind:"gnome",color:"#dceaf9"},
- {name:"Rena fofinha",kind:"reindeer",color:"#f8dfb7"},
- {name:"Boneco de neve",kind:"snow",color:"#dbeef9"},
- {name:"Soldadinho",kind:"soldier",color:"#e9dff7"},
-] as const;
-type Character = (typeof characters)[number];
-const bonuses = [
- {title:"Pack de Artes Decorativas",desc:"Artes para enfeites, recortes e projetos de Natal.",icon:Star,color:"#fae0d9"},
- {title:"Kit de Brincadeiras Natalinas",desc:"Jogos para reunir a família: bingo, caça-palavras e outras brincadeiras.",icon:PartyPopper,color:"#e3eed9"},
- {title:"Painel de Porta Natalino",desc:"Decoração temática para receber os convidados.",icon:TreePine,color:"#fff0c4"},
- {title:"Guia Anti-Caos",desc:"Dicas de planejamento e organização para uma celebração mais tranquila.",icon:CalendarDays,color:"#e4eaf9"},
- {title:"Vídeo aula de edição",desc:"Orientações para personalizar os modelos no Canva.",icon:PlayCircle,color:"#f1e2f8"},
-] as const;
-const baseItems=["Meninas e meninos elfos","Papai Noel e Mamãe Noel","Duendes, rena, boneco de neve e soldadinho","Moldes editáveis no Canva"];
-const realPreview=(n:number)=>"/images/natal/tema-"+String(n).padStart(2,"0")+".webp";
-function CTA({children="Quero conhecer os kits"}:{children?:string}){return <a className="nc-btn" href="#oferta">{children}<ArrowRight size={20}/></a>;}
-function Costume({item,photo}:{item:Character;photo?:string}){
- const faceId=useId();
- const k=item.kind, elf=k.startsWith("elf"), santa=k==="santa"||k==="mrs", snow=k==="snow", deer=k==="reindeer", soldier=k==="soldier", green=elf||k==="gnome", dress=k==="elf-girl"||k==="mrs";
- const suit=green?"#258353":deer?"#bd8753":snow?"#e4f3fa":"#d94c4c";
- return <svg viewBox="0 0 210 270" className="nc-costume" role="img" aria-label={"Ilustração demonstrativa de "+item.name}>
- <defs><clipPath id={faceId}><circle cx="105" cy="89" r="36"/></clipPath></defs>
- <ellipse cx="105" cy="256" rx="69" ry="8" fill="#183b3022"/>
- {deer&&<g fill="none" stroke="#98623b" strokeWidth="9" strokeLinecap="round"><path d="M74 64L49 26m5 10-16-4m23 14 8-14M136 64l25-38m-5 10 16-4m-23 14-8-14"/></g>}
- <path d="M83 205L77 246H98L105 215L112 246H133L127 205" fill={snow?"#d2e7f1":green?"#c63042":"#b43240"} stroke="#fff" strokeWidth="3" strokeLinejoin="round"/>
- {green&&<path d="M80 225h20m13 0h20m-54 10h19m17 0h19" stroke="#fff4df" strokeWidth="5"/>}
- <path d="M76 238q-24 5-27 13t15 6h34v-16M134 238q24 5 27 13t-15 6h-34v-16" fill={green?"#237c50":"#313c43"} stroke="#fff" strokeWidth="3"/>
- <path d="M76 130q-16 4-31 42l13 12 20-23m56-31q16 4 31 42l-13 12-20-23" fill={suit} stroke="#fff" strokeWidth="4" strokeLinejoin="round"/>
- <circle cx="50" cy="183" r="12" fill="#f3c7a5" stroke="#fff" strokeWidth="3"/><circle cx="160" cy="183" r="12" fill="#f3c7a5" stroke="#fff" strokeWidth="3"/>
- <path d={dress?"M79 127H131L150 218H60Z":snow?"M81 127Q51 164 67 213Q105 243 143 213Q159 164 129 127Z":"M77 127H133L144 211H66Z"} fill={suit} stroke="#fff" strokeWidth="5" strokeLinejoin="round"/>
- {snow?<g fill="#375a6c"><circle cx="105" cy="163" r="5"/><circle cx="105" cy="182" r="5"/><circle cx="105" cy="201" r="5"/></g>:<><path d="M72 178H138" stroke="#334139" strokeWidth="14"/><rect x="96" y="170" width="18" height="16" rx="2" fill="#ffcf60"/><rect x="101" y="174" width="8" height="8" fill="#334139"/><circle cx="105" cy="153" r="4" fill="#f9d16b"/><path d="M69 208H141" stroke="#fff5e8" strokeWidth="9"/></>}
- <circle cx="105" cy="89" r="42" fill="#fff9e9" stroke={deer?"#ad805a":"#ffffff"} strokeWidth="5"/>
- {photo?<image href={photo} x="69" y="53" width="72" height="72" preserveAspectRatio="xMidYMid slice" clipPath={"url(#"+faceId+")"}/>:<g><circle cx="105" cy="89" r="35" fill="#fff8e8" stroke="#a4b6a6" strokeWidth="1.6" strokeDasharray="4 4"/><circle cx="105" cy="80" r="10" fill="#bdcdbb"/><path d="M86 107q2-16 19-16t19 16" fill="#bdcdbb"/><text x="105" y="119" textAnchor="middle" fontSize="8" fontWeight="800" fill="#586e5d">SUA FOTO</text></g>}
- {santa?<g><path d="M62 59q6-45 58-40l35 39Z" fill="#d94c4c" stroke="#fff" strokeWidth="4"/><path d="M62 60Q105 49 148 60" stroke="#fff8ed" strokeWidth="12" strokeLinecap="round"/><circle cx="153" cy="54" r="10" fill="#fff8ed"/></g>:green?<g><path d="M62 61Q66 23 99 18L152 32L140 63Z" fill="#258353" stroke="#fff" strokeWidth="4"/><path d="M62 62L76 46L91 63L105 45L119 63L134 46L148 62" fill="#d94c4c" stroke="#fff" strokeWidth="2"/><circle cx="152" cy="32" r="9" fill="#ffce58"/></g>:soldier?<g><rect x="65" y="15" width="80" height="49" rx="8" fill="#294a68" stroke="#fff" strokeWidth="4"/><path d="M68 55h74" stroke="#ffcf60" strokeWidth="9"/><circle cx="105" cy="38" r="8" fill="#ffcf60"/></g>:snow?<g><rect x="76" y="24" width="58" height="33" rx="5" fill="#31576b"/><rect x="62" y="53" width="86" height="11" rx="4" fill="#31576b"/><path d="M78 49h54" stroke="#d94c4c" strokeWidth="7"/><path d="M70 129Q105 145 140 129" stroke="#d94c4c" strokeWidth="12" strokeLinecap="round"/></g>:deer?<g><ellipse cx="64" cy="64" rx="17" ry="11" fill="#bd8753" transform="rotate(28 64 64)"/><ellipse cx="146" cy="64" rx="17" ry="11" fill="#bd8753" transform="rotate(-28 146 64)"/><circle cx="105" cy="125" r="8" fill="#d94c4c"/></g>:null}
- </svg>;
+const byId = (n:number) => themes[n-1];
+const colors = ["#f8d4e1","#dce7ff","#ffe69d","#d6edcc","#e3d7fb"];
+const categories = ["Todos","Natal","Princesas","Heróis","Desenhos e personagens","Jogos"];
+const heroIds = [6,16,33,26,12,44];
+const seasonalIds = [1,3,6,9,10,11,12,15];
+const extras = [
+ {name:"+20 jogos bíblicos",desc:"Atividades para momentos de aprendizado e convivência.",icon:BookOpen,color:"#e9ddfa"},
+ {name:"+150 artes pixel",desc:"Desenhos em quadradinhos para criar e colorir.",icon:Palette,color:"#ffdfad"},
+ {name:"Videoaula de montagem",desc:"Acompanhe as etapas da dobra e do recorte.",icon:PlayCircle,color:"#dceaff"},
+ {name:"Capa editável no Canva",desc:"Adapte o nome da criança, escola ou festa.",icon:Pencil,color:"#f6d8e5"},
+ {name:"Atualizações semanais",desc:"Novos temas conforme a programação do kit.",icon:Sparkles,color:"#deefcf"},
+];
+function CTA({children="Escolher meus livrinhos"}:{children?:string}){return <a className="ml-cta" href="#pacote-basico">{children}<ArrowRight size={19}/></a>}
+function Sample({item,className="",eager=false}:{item:Preview;className?:string;eager?:boolean}){return <img className={className} src={item.src} alt={"Prévia do livrinho: "+item.title} width={540} height={385} loading={eager?"eager":"lazy"} decoding="async"/>}
+function Headline({label,title,description}:{label:string;title:string;description?:string}){return <div className="ml-section-head"><span className="ml-label">{label}</span><h2>{title}</h2>{description&&<p>{description}</p>}</div>}
+function Gallery(){
+ const [category,setCategory]=useState("Todos");
+ const [limit,setLimit]=useState(12);
+ const [selected,setSelected]=useState<Preview|null>(null);
+ const dialog=useRef<HTMLDialogElement>(null);
+ useEffect(()=>{const d=dialog.current;if(selected&&!d?.open)d?.showModal();else if(!selected&&d?.open)d.close()},[selected]);
+ const filtered=themes.filter(x=>category==="Todos"||x.category===category);
+ return <section className="ml-section ml-gallery-section" id="temas"><div className="ml-wrap"><Headline label="A diversão não acaba no Natal" title="Tem um tema para cada criança!" description="Explore as prévias dos arquivos que recebemos: personagens, princesas, heróis, jogos e uma coleção especial de Natal."/><div className="ml-tabs" role="group" aria-label="Filtrar temas">{categories.map(x=><button type="button" key={x} aria-pressed={category===x} onClick={()=>{setCategory(x);setLimit(12)}}>{x}</button>)}</div><div className="ml-gallery-count">{filtered.length} demonstrações nesta categoria</div><div className="ml-gallery">{filtered.slice(0,limit).map((x,i)=><button className="ml-theme" type="button" key={x.src} style={{background:colors[i%colors.length]}} onClick={()=>setSelected(x)}><div className="ml-theme-img"><Sample item={x}/>{x.category==="Natal"&&<span className="ml-christmas-tag"><TreePine size={12}/> Natal</span>}</div><div className="ml-theme-name"><span>{x.title}</span><span aria-hidden="true">+</span></div></button>)}</div>{limit<filtered.length&&<div className="ml-center"><button className="ml-outline" onClick={()=>setLimit(x=>x+12)}>Mostrar mais temas <ArrowRight size={17}/></button></div>}<dialog ref={dialog} className="ml-dialog" onClose={()=>setSelected(null)} onClick={e=>{if(e.target===e.currentTarget)setSelected(null)}} aria-label={selected?.title||"Prévia ampliada"}>{selected&&<><div className="ml-dialog-head"><strong>{selected.title}</strong><button type="button" autoFocus onClick={()=>setSelected(null)} aria-label="Fechar"><X/></button></div><Sample item={selected}/><p>Imagem reduzida para demonstração.</p></>}</dialog></div></section>;
 }
-type ThemePreview = {title:string;category:string;src:string};
-const themeCategories = ["Todos","Natal","Princesas","Heróis","Desenhos e personagens","Jogos"];
-function MiniBooksGallery(){
-  const [items,setItems]=useState<ThemePreview[]>([]);
-  const [category,setCategory]=useState("Natal");
-  const [limit,setLimit]=useState(8);
-  const [selected,setSelected]=useState<ThemePreview|null>(null);
-  useEffect(()=>{
-    const controller=new AbortController();
-    fetch("/images/natal/manifest.json",{signal:controller.signal})
-      .then(response=>{if(!response.ok)throw new Error("Prévias indisponíveis");return response.json()})
-      .then((data:unknown)=>{
-        if(Array.isArray(data))setItems(data.filter((x):x is ThemePreview=>typeof x?.title==="string"&&typeof x?.category==="string"&&typeof x?.src==="string"&&/^\/images\/natal\/tema-\d+\.webp$/.test(x.src)));
-      }).catch(()=>{});
-    return ()=>controller.abort();
-  },[]);
-  useEffect(()=>{
-    if(!selected)return;
-    const close=(e:KeyboardEvent)=>{if(e.key==="Escape")setSelected(null)};
-    window.addEventListener("keydown",close);
-    return ()=>window.removeEventListener("keydown",close);
-  },[selected]);
-  const filtered=items.filter(x=>category==="Todos"||x.category===category);
-  return <section className="nc-theme-section" id="livrinhos">
-    <div className="nc-wrap nc-section">
-      <div className="nc-theme-heading"><span className="nc-theme-tag"><Gift size={16}/> UM EXTRA PARA A DIVERSÃO CONTINUAR</span><h2>O Natal termina.<br/><em>A diversão continua!</em></h2><p>Mini livrinhos para imprimir, montar e colorir: temas de Natal para esta época especial e personagens para brincar durante o ano.</p></div>
-      {items.length>0?<><div className="nc-theme-tabs" role="group" aria-label="Categorias dos livrinhos">{themeCategories.map(cat=><button key={cat} type="button" aria-pressed={category===cat} onClick={()=>{setCategory(cat);setLimit(8)}}>{cat}</button>)}</div>
-      <div className="nc-theme-count">{filtered.length} prévias disponíveis nesta seleção</div>
-      <div className="nc-theme-grid">{filtered.slice(0,limit).map((item,i)=><button type="button" className="nc-theme-card" key={item.src} onClick={()=>setSelected(item)} style={{background:["#e6f0d9","#fbe1e4","#fff1c5","#e0eef8","#eee4fa"][i%5]}}><div className="nc-theme-image"><img src={item.src} alt={"Prévia real — "+item.title} loading="lazy" width={540} height={385}/></div><div className="nc-theme-title"><span><small>{item.category}</small><strong>{item.title}</strong></span><span className="nc-theme-zoom" aria-hidden="true">+</span></div></button>)}</div>
-      {filtered.length>limit&&<div className="nc-theme-more"><button type="button" onClick={()=>setLimit(n=>n+8)}>Ver mais temas <ArrowRight size={17}/></button></div>}</>:<div className="nc-theme-empty"><Gift size={24}/><span>Mini livrinhos de Natal, personagens e jogos para imprimir e colorir. As prévias visuais estão em preparação.</span></div>}
-      <div className="nc-center"><CTA>Conhecer a oferta natalina</CTA></div>
-    </div>
-    {selected&&<div className="nc-theme-overlay" onClick={()=>setSelected(null)}><div className="nc-theme-dialog" role="dialog" aria-modal="true" aria-label={"Prévia de "+selected.title} onClick={e=>e.stopPropagation()}><div className="nc-theme-dialog-top"><strong>{selected.title}</strong><button autoFocus type="button" onClick={()=>setSelected(null)} aria-label="Fechar prévia">×</button></div><img src={selected.src} alt={"Prévia real — "+selected.title}/><p>Prévia reduzida do material em PDF.</p></div></div>}
-  </section>;
-}
-
-function NatalLanding(){
- const [current,setCurrent]=useState(0);
- const [photo,setPhoto]=useState<string|undefined>();
- const [photoError,setPhotoError]=useState("");
- const [preview,setPreview]=useState(0);
+function Ribbon(){
  const [paused,setPaused]=useState(false);
- useEffect(()=>{if(paused||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const t=window.setInterval(()=>setPreview(i=>(i+1)%6),3500);return()=>window.clearInterval(t)},[paused]);
- useEffect(()=>()=>{if(photo)URL.revokeObjectURL(photo)},[photo]);
- const previews=[1,6,11,12,14,15];
- return <div className="nc"><style>{css}</style>
- <div className="nc-top"><Sparkles size={15}/> ESPECIAL DE NATAL · PERSONALIZE, IMPRIMA E PRESENTEIE <Sparkles size={15}/></div>
- <nav className="nc-wrap nc-nav"><a href="#inicio" className="nc-brand"><span className="nc-logo"><TreePine size={27}/></span><span>Natal em<strong>Personagens</strong></span></a><div className="nc-nav-actions"><a href="#livrinhos">Ver livrinhos</a><a href="#oferta" className="nc-nav-link">Escolher meu kit</a></div></nav>
- <main id="inicio">
- <section className="nc-hero"><div className="nc-wrap nc-hero-grid"><div className="nc-copy"><span className="nc-eyebrow"><Star size={15} fill="currentColor"/> UM NATAL COM A SUA CARA</span><h1>Transforme suas fotos em <em>personagens de Natal!</em></h1><p className="nc-lead">Crie lembranças divertidas com mais de 120 modelos personalizáveis no Canva, conforme a coleção de referência. Adicione a foto, ajuste e imprima para surpreender quem você ama.</p><div className="nc-checks"><span><Check size={17}/> Editável no Canva</span><span><Check size={17}/> Para toda a família</span><span><Check size={17}/> Arquivos digitais</span></div><CTA>Quero criar meu Natal</CTA><div className="nc-trust"><ShieldCheck size={17}/> Compra única · Garantia de 7 dias</div></div>
- <div className="nc-family-stage"><div className="nc-stage-badge"><Star fill="#ffcf60" size={16}/> Oficina de Natal</div><div className="nc-stage-stars" aria-hidden="true">✦ &nbsp; ✧ &nbsp; ✦</div><div className="nc-family"><Costume item={characters[0]}/><Costume item={characters[2]}/><Costume item={characters[5]}/></div><div className="nc-stage-footer"><span><ImagePlus size={20}/> Sua foto aqui!</span><small>Ilustrações demonstrativas · não são os modelos finais</small></div></div></div></section>
- <div className="nc-wrap nc-benefit-strip"><span><ImagePlus/> Adicione uma foto</span><span><Pencil/> Personalize no Canva</span><span><Printer/> Imprima e monte</span></div>
- <section className="nc-wrap nc-section nc-try" id="como-funciona"><div><span className="nc-kicker">UMA FOTO, INÚMERAS POSSIBILIDADES</span><h2>Experimente a ideia na prática.</h2><p>Escolha um personagem e veja como ficaria a sua foto em uma ilustração natalina. Esta demonstração não é o editor Canva nem um modelo do produto.</p><div className="nc-choice-row">{characters.map((x,i)=><button type="button" key={x.kind} aria-pressed={current===i} onClick={()=>setCurrent(i)}>{x.name}</button>)}</div><label className="nc-upload"><ImagePlus size={19}/> Escolher uma foto<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const file=e.target.files?.[0];if(!file)return;if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>10*1024*1024){setPhotoError("Selecione uma imagem PNG, JPG ou WebP de até 10 MB.");return;}setPhotoError("");setPhoto(URL.createObjectURL(file));}}/></label>{photo&&<button className="nc-remove-photo" type="button" onClick={()=>setPhoto(undefined)}><X size={15}/> Remover foto</button>}{photoError&&<p role="alert">{photoError}</p>}<p className="nc-privacy">A foto permanece no seu navegador. Não é enviada a servidores.</p></div><div className="nc-try-art" style={{background:characters[current].color}}><Costume item={characters[current]} photo={photo}/><strong>{characters[current].name}</strong><small>Simulação ilustrativa</small></div></section>
- <section id="colecao" className="nc-catalog-section"><div className="nc-wrap nc-section"><div className="nc-heading"><span className="nc-kicker">ESCOLHA SEU PERSONAGEM</span><h2>Uma turma natalina para toda a família</h2><p>Os oito grupos de personagens da coleção de referência. As imagens são ilustrações próprias do conceito; os moldes reais ainda precisam ser fornecidos.</p></div><div className="nc-character-grid">{characters.map(x=><article key={x.kind} style={{background:x.color}}><Costume item={x}/><strong>{x.name}</strong></article>)}</div><div className="nc-center"><CTA/></div></div></section>
- <section className="nc-wrap nc-section"><div className="nc-heading"><span className="nc-kicker">PEQUENOS DETALHES, GRANDES MEMÓRIAS</span><h2>Faça a magia aparecer em cada cantinho.</h2><p>Da escola à ceia de Natal, transforme rostos conhecidos em lembranças cheias de carinho.</p></div><div className="nc-three">{[{icon:Gift,title:"Lembrancinhas e presentes",desc:"Surpreenda familiares e amigos com uma criação personalizada."},{icon:PartyPopper,title:"Festas e confraternizações",desc:"Decore a celebração com os rostos de quem faz parte dela."},{icon:Heart,title:"Escola e família",desc:"Crie atividades e recordações para compartilhar."}].map(({icon:Icon,title,desc},i)=><article key={title}><div className="nc-step-icon"><Icon size={28}/></div><span className="nc-step-number">0{i+1}</span><h3>{title}</h3><p>{desc}</p></article>)}</div></section>
- <section className="nc-bonus-section"><div className="nc-wrap nc-section"><div className="nc-heading"><span className="nc-theme-tag"><Gift size={17}/> EXCLUSIVO DO KIT PREMIUM</span><h2>Mais 5 bônus para um Natal inesquecível</h2><p>Os complementos da oferta de referência, organizados para decorar, brincar e se preparar.</p></div><div className="nc-bonus-grid">{bonuses.map(({title,desc,icon:Icon,color},i)=><article key={title}><div style={{background:color}} className="nc-bonus-art"><Icon size={54} strokeWidth={1.7}/><span>0{i+1}</span></div><div className="nc-bonus-copy"><small>BÔNUS {String(i+1).padStart(2,"0")}</small><h3>{title}</h3><p>{desc}</p></div></article>)}</div></div></section>
- <section className="nc-wrap nc-section nc-preview"><div><span className="nc-kicker">UM EXTRA PARA OS PEQUENOS</span><h2>Imprima, dobre e deixe a imaginação colorir.</h2><p>Veja prévias reais dos mini livrinhos enviados. Uma atividade para entreter as crianças durante as festas e depois delas.</p><div className="nc-controls"><button aria-label="Anterior" onClick={()=>{setPaused(true);setPreview(i=>(i+5)%6)}}><ChevronLeft/></button>{previews.map((n,i)=><button key={n} className={"nc-dot "+(i===preview?"active":"")} aria-label={"Prévia "+(i+1)} aria-pressed={i===preview} onClick={()=>{setPaused(true);setPreview(i)}}/>)}<button aria-label="Próximo" onClick={()=>{setPaused(true);setPreview(i=>(i+1)%6)}}><ChevronRight/></button></div><button className="nc-pause" onClick={()=>setPaused(x=>!x)}>{paused?"Reproduzir":"Pausar"} demonstração</button></div><div className="nc-real-preview"><img src={realPreview(previews[preview])} width={540} height={385} alt="Prévia real de mini livrinho natalino" loading="lazy"/><span>PRÉVIA REAL · MINI LIVRINHOS</span></div></section>
- <MiniBooksGallery/>
- <section className="nc-offer" id="oferta"><div className="nc-wrap nc-section"><div className="nc-heading"><span className="nc-kicker">ESCOLHA O SEU KIT</span><h2>Qual Natal você quer criar?</h2><p>Do essencial à coleção completa, sem mensalidade. Valores de referência.</p></div><div className="nc-plan-grid">{plans.map((plan,i)=><article key={plan.name} className={"nc-price-card "+(i?"nc-premium":"")}>{i===1&&<div className="nc-best"><Star size={15} fill="currentColor"/> KIT COMPLETO + EXTRAS</div>}<span className="nc-plan-label">{plan.tag}</span><div className="nc-plan-characters"><Costume item={characters[i?0:2]}/><Costume item={characters[i?5:1]}/>{i===1&&<img src={realPreview(1)} width={160} height={114} alt="Prévia real do extra de livrinhos" loading="lazy"/>}</div><h3>{plan.name}</h3><div className="nc-price">{plan.price}</div><p>Pagamento único</p><ul>{baseItems.map(x=><li key={x}><Check size={18}/>{x}</li>)}{i===1&&<>{bonuses.map(x=><li key={x.title}><Gift size={18}/>{x.title}</li>)}<li className="nc-extra-line"><Gift size={18}/> Extra: mini livrinhos para colorir</li></>}</ul>{plan.url?<a className="nc-btn" href={plan.url}>Escolher {plan.name}<ArrowRight size={20}/></a>:<button className="nc-btn" disabled>Checkout em configuração</button>}<div className="nc-plan-trust"><Lock size={14}/> Compra segura após configurar o checkout</div></article>)}</div><div className="nc-guarantee"><ShieldCheck size={43}/><div><h3>7 dias de garantia</h3><p>Prazo de arrependimento aplicável às compras online.</p></div></div></div></section>
- <section className="nc-wrap nc-section nc-faq"><div className="nc-heading"><span className="nc-kicker">DÚVIDAS ANTES DE COMEÇAR?</span><h2>Tudo pronto para criar.</h2></div>{[["Vou receber algo físico?","Não. A proposta é de acesso digital aos arquivos e modelos, para editar e imprimir."],["Preciso ser designer?","Os modelos da oferta são pensados para personalização no Canva."],["Como recebo o acesso?","A plataforma de compra informará os detalhes após confirmação do pagamento; o checkout ainda não foi configurado."],["Qual a diferença dos kits?","O básico reúne os personagens. O premium acrescenta os cinco bônus de referência e os mini livrinhos."],["Posso editar várias vezes?","A oferta de referência permite editar e imprimir novamente para uso autorizado."],["Tenho garantia?","O prazo de arrependimento é de sete dias, nos termos aplicáveis."]].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
- </main><footer className="nc-footer"><div className="nc-wrap"><span><TreePine size={20}/> Natal em Personagens</span><span>Produto digital · Página em preparação</span></div></footer><a className="nc-mobile-cta" href="#oferta">Escolher meu kit <ArrowRight size={19}/></a></div>
+ return <section aria-label="Mais temas dos livrinhos" className="ml-ribbon"><div className={"ml-track "+(paused?"ml-paused":"")}>{[0,1].map(copy=><div className="ml-track-strip" key={copy} aria-hidden={copy===1||undefined}>{[1,18,28,12,32,19,44,6,43,34,16,26].map((n,i)=><div className="ml-ribbon-item" key={n} style={{background:colors[i%5]}}><Sample item={byId(n)}/><strong>{byId(n).title}</strong></div>)}</div>)}</div><button className="ml-motion" onClick={()=>setPaused(x=>!x)}>{paused?"Reproduzir":"Pausar"} carrossel</button></section>
+}
+function Holiday(){
+ return <section className="ml-holiday" id="natal"><div className="ml-wrap ml-section"><Headline label="Bônus sazonal nos dois kits" title="A ceia ficou ainda mais divertida!" description="Prepare pequenas surpresas para as crianças, com desenhos natalinos para pintar em família, na escola ou nas comemorações de fim de ano."/><div className="ml-holiday-grid"><article className="ml-holiday-main"><div className="ml-holiday-copy"><span className="ml-holiday-icon"><TreePine size={28}/></span><h3>Natal mágico</h3><p>Papai Noel, renas, bonecos de neve e enfeites em modelos para montar e colorir.</p></div><div className="ml-holiday-samples">{seasonalIds.slice(0,4).map(n=><Sample key={n} item={byId(n)}/>)}</div></article><article className="ml-holiday-side"><div className="ml-holiday-copy"><span className="ml-holiday-icon"><Star size={27}/></span><h3>Natal em família</h3><p>Cartões, temas fofos e atividades para compartilhar carinho nesta época.</p></div><div className="ml-holiday-samples">{seasonalIds.slice(4).map(n=><Sample key={n} item={byId(n)}/>)}</div></article></div><div className="ml-center"><CTA>Quero preparar as lembrancinhas</CTA></div></div></section>
+}
+function FoldDemo(){
+ const [step,setStep]=useState(0);
+ const steps=[{name:"Escolha e imprima",desc:"Selecione o desenho e imprima uma folha A4 comum.",icon:Printer},{name:"Dobre e recorte",desc:"Siga as marcações e o tutorial de montagem do modelo. Um adulto deve ajudar com a tesoura.",icon:Scissors},{name:"Pronto para colorir!",desc:"Entregue o mini livrinho com lápis de cor e deixe a criatividade fluir.",icon:Palette}];
+ return <section className="ml-wrap ml-section ml-how" id="como-funciona"><Headline label="Simples de fazer" title="Uma folha, três passos, muita diversão."/><div className="ml-how-grid"><div className="ml-steps">{steps.map(({name,desc,icon:Icon},i)=><button type="button" aria-pressed={step===i} className="ml-step" key={name} onClick={()=>setStep(i)}><span className="ml-step-icon"><Icon size={25}/></span><span><small>PASSO {i+1}</small><strong>{name}</strong><span>{desc}</span></span><ArrowRight size={18}/></button>)}</div><div className="ml-fold-stage" aria-label="Ilustração da transformação da folha"><div className="ml-fold-top"><span>FOLHA A4</span><span>MINI LIVRINHO</span></div><div className="ml-fold-visual" key={step}>{step===0?<div className="ml-fold-paper"><Sample item={byId(6)}/></div>:step===1?<div className="ml-fold-paper ml-folding"><Sample item={byId(6)}/><span className="ml-fold-line"/><span className="ml-fold-scissors"><Scissors size={38}/></span></div>:<div className="ml-fold-book"><div className="ml-book-cover"><TreePine size={48}/><strong>Meu Natal para colorir</strong><small>Ilustração de montagem</small></div><div className="ml-book-page"><Star size={49} strokeWidth={1.5}/><span>Minha criação!</span></div></div>}</div><span className="ml-fold-note">{steps[step].name} · demonstração ilustrativa</span><div className="ml-step-controls"><button aria-label="Passo anterior" onClick={()=>setStep(i=>(i+2)%3)}><ChevronLeft size={19}/></button>{steps.map((s,i)=><button key={s.name} aria-label={s.name} aria-pressed={step===i} onClick={()=>setStep(i)}>{i+1}</button>)}<button aria-label="Próximo passo" onClick={()=>setStep(i=>(i+1)%3)}><ChevronRight size={19}/></button></div></div></div></section>
+}
+function Plans(){
+ const base=["Coleção de mini livrinhos em PDF","+600 temas para imprimir","Temas natalinos inclusos","Imprima novamente sempre que precisar"];
+ const complete=["Tudo do Kit Básico","+200 temas adicionais (mais de 800 no total)","Acesso vitalício",...extras.map(x=>x.name)];
+ return <section className="ml-offer ml-section" id="pacote-basico"><div id="oferta"/><div className="ml-wrap"><Headline label="Escolha o seu pacote" title="Um pequeno investimento, muitas brincadeiras." description="Planos e preços conforme a oferta de referência."/><div className="ml-plans">{[{name:"Kit Básico",price:"12,90",amount:"+600",color:"#e3efdb",ids:[6,33,16],features:base,url:checkout.basic},{name:"Kit Completo",price:"17,90",amount:"+800",color:"#ffe59d",ids:[12,18,28,44],features:complete,url:checkout.full}].map((p,i)=><article key={p.name} className={"ml-plan "+(i?"ml-plan-full":"")}>{i===1&&<div className="ml-plan-ribbon"><Star size={16} fill="currentColor"/> MAIS TEMAS E BÔNUS</div>}<span className="ml-plan-kicker" style={{background:p.color}}>{p.name}</span><div className="ml-plan-pics" style={{background:p.color}}>{p.ids.map((n,j)=><Sample key={n} className={"ml-plan-photo p"+j} item={byId(n)}/>)}</div><h3>{p.amount} temas</h3><span className="ml-plan-holiday"><TreePine size={15}/> Especial de Natal incluído</span><div className="ml-price"><small>R$</small> {p.price}</div><span className="ml-once">Pagamento único</span><ul>{p.features.map(feature=><li key={feature}><Check size={18}/>{feature}</li>)}</ul>{p.url?<a className="ml-cta" href={p.url}>Quero o {p.name}<ArrowRight size={19}/></a>:<button className="ml-cta" disabled>Checkout em configuração</button>}<div className="ml-plan-security"><Lock size={13}/> Compra segura · Garantia de 7 dias</div></article>)}</div><div className="ml-guarantee"><ShieldCheck size={49}/><div><h3>7 dias de garantia</h3><p>Você tem o prazo legal de arrependimento para compras online.</p></div></div></div></section>
+}
+function Landing(){
+ return <div className="ml"><style>{css}</style><div className="ml-top"><TreePine size={15}/> Especial de Natal · diversão que continua durante o ano <Star size={15}/></div><header className="ml-wrap ml-header"><a href="#inicio" className="ml-logo"><span><BookOpen size={27}/></span><div>mini <b>livrinhos</b><small>de colorir</small></div></a><nav><a href="#temas">Ver temas</a><a href="#como-funciona">Como montar</a><a className="ml-nav-buy" href="#pacote-basico">Ver kits <ArrowRight size={15}/></a></nav></header>
+ <main id="inicio"><section className="ml-hero"><div className="ml-wrap ml-hero-grid"><div className="ml-hero-copy"><span className="ml-label ml-label-hero"><Sparkles size={15}/> BRINCADEIRAS PARA O ANO INTEIRO</span><h1>Uma folha A4.<br/>Um <em>mini livrinho.</em><br/>Um mundo de cores!</h1><p>Prepare lembrancinhas e momentos criativos com uma coleção de mais de 800 temas no kit completo. Imprima, monte e deixe as crianças pintarem seus personagens favoritos — com uma edição especial de Natal incluída.</p><div className="ml-hero-pills"><span><Check size={15}/> Pronto para imprimir</span><span><Check size={15}/> Uma folha por livrinho</span><span><Check size={15}/> Menos tempo nas telas</span></div><CTA>Quero meus mini livrinhos</CTA><div className="ml-trust"><ShieldCheck size={15}/> 7 dias de garantia <span>•</span> <Download size={15}/> Produto digital</div></div><div className="ml-desk"><span className="ml-desk-heading"><Star size={17} fill="#ffcc55"/> A FÁBRICA DE LIVRINHOS</span><span className="ml-desk-spark ml-spark-a" aria-hidden="true">✦</span><span className="ml-desk-spark ml-spark-b" aria-hidden="true">✧</span><div className="ml-desk-sheet ml-desk-back"><Sample item={byId(heroIds[1])} eager/></div><div className="ml-desk-sheet ml-desk-right"><Sample item={byId(heroIds[2])} eager/></div><div className="ml-desk-sheet ml-desk-main"><Sample item={byId(heroIds[0])} eager/><div className="ml-sheet-sticker"><TreePine size={15}/> Especial de Natal</div></div><div className="ml-desk-mini"><Sample item={byId(heroIds[3])} eager/><Sample item={byId(heroIds[4])} eager/><Sample item={byId(heroIds[5])} eager/></div><div className="ml-desk-bottom"><span><Palette size={20}/> Escolha o tema favorito!</span><small>Prévias reais dos PDFs enviados</small></div></div></div></section>
+ <div className="ml-wrap ml-facts"><div><Palette/><strong>Temas para todo gosto</strong><span>Personagens e muito mais</span></div><div><Printer/><strong>Papel A4 comum</strong><span>Impressão simples</span></div><div><Heart/><strong>Diversão sem tela</strong><span>Em casa e nas festas</span></div></div>
+ <Ribbon/><Gallery/><Holiday/><FoldDemo/>
+ <section className="ml-use-section"><div className="ml-wrap ml-section"><Headline label="Mais carinho, menos correria" title="A lembrancinha que cabe no bolso e na rotina." description="Crie algo diferente em vez de depender de lembranças prontas e caras."/><div className="ml-use-grid"><article className="ml-use-natal"><TreePine size={32}/><h3>Para o Natal</h3><p>Mesinha infantil na ceia, sacolinhas da escola, encontros da igreja e brincadeiras nas férias.</p></article><article className="ml-use-party"><Gift size={32}/><h3>Para todas as festas</h3><p>Brindes de aniversário, atividades de sala, Dia das Crianças, viagens e tardes em família.</p></article></div><div className="ml-audience"><span>Mães e pais</span><span>Avós</span><span>Professoras</span><span>Escolas e igrejas</span><span>Organizadores de festas</span></div></div></section>
+ <section className="ml-wrap ml-section"><Headline label="Extras do pacote completo" title="Mais ideias para criar e brincar!" description="Cinco complementos previstos no Kit Completo, além dos temas adicionais."/><div className="ml-extras">{extras.map(({name,desc,icon:Icon,color},i)=><article key={name} style={{background:color}}><div className="ml-extra-icon"><Icon size={35}/><span>0{i+1}</span></div><h3>{name}</h3><p>{desc}</p></article>)}</div><div className="ml-center"><CTA>Ver os dois kits</CTA></div></section>
+ <Plans/><section className="ml-wrap ml-section ml-faq"><Headline label="Perguntas frequentes" title="Tudo o que você precisa saber"/>{[["Os livrinhos são só de Natal?","Não. A coleção reúne temas para diferentes ocasiões, com uma seleção natalina nos dois kits."],["O produto é físico?","Não. Os livrinhos são arquivos em PDF para imprimir e montar."],["Preciso de impressora especial?","Não. Use papel A4 comum em uma impressora compatível."],["Posso imprimir mais de uma vez?","Sim, a oferta é pensada para impressões repetidas, dentro dos direitos de uso aplicáveis."],["Qual é a diferença entre os kits?","O Básico prevê mais de 600 temas; o Completo, mais de 800, com jogos bíblicos, artes pixel, videoaula, Canva editável e atualizações."],["Para qual idade?","A referência indica crianças de 3 a 10 anos. Um adulto deve acompanhar o recorte."],["Como recebo os arquivos?","A entrega será digital. O checkout próprio e a entrega ainda precisam ser configurados."]].map(([q,a])=><details key={q}><summary>{q}<span>+</span></summary><p>{a}</p></details>)}</section>
+ <section className="ml-last"><div className="ml-wrap"><TreePine size={34}/><h2>Que tal colorir o Natal e o resto do ano?</h2><p>Escolha seus temas e prepare novas lembranças com as crianças.</p><CTA/></div></section></main><footer className="ml-footer"><div className="ml-wrap"><strong>Mini Livrinhos para Colorir</strong><span>Produto digital · © 2026</span></div></footer><a className="ml-mobile" href="#pacote-basico">Ver kits a partir de R$ 12,90 <ArrowRight size={18}/></a></div>
 }
 const css=`
-.nc{--red:#ad3441;--green:#245a43;--ink:#263c33;--muted:#56665c;--paper:#fffdf7;background:var(--paper);color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;line-height:1.55;overflow:hidden}.nc *{box-sizing:border-box}.nc a{color:inherit;text-decoration:none}.nc h1,.nc h2,.nc h3,.nc p{margin:0}.nc h1,.nc h2,.nc h3{font-weight:850;line-height:1.1;letter-spacing:-.04em}.nc h1{font-size:clamp(2.65rem,5.15vw,4.6rem);margin:19px 0}.nc h1 em{color:var(--red);font-style:normal}.nc h2{font-size:clamp(2rem,4vw,3.2rem)}.nc h3{font-size:1.25rem}.nc p{color:var(--muted);margin-top:12px}.nc-wrap{max-width:1160px;margin-inline:auto;padding-inline:26px}.nc-top{background:#a8323e;color:#fff6e2;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;padding:9px 12px;font-size:12px;font-weight:800;letter-spacing:.035em}.nc-nav{display:flex;align-items:center;justify-content:space-between;padding-block:20px}.nc-brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:850;line-height:.95;letter-spacing:-.045em}.nc-brand strong{display:block;color:var(--red);margin-top:4px}.nc-logo{width:47px;height:47px;display:grid;place-items:center;border-radius:15px;background:#e0ebda;color:var(--green);transform:rotate(-6deg)}.nc-nav-link{font-weight:750;font-size:13px;color:var(--green)!important}.nc-hero{background:radial-gradient(circle at 90% 10%,#f7e5b9 0,transparent 33%),linear-gradient(115deg,#fff7e8,#f7e6df 60%,#e2ebd8);padding:55px 0 70px;position:relative}.nc-hero-grid{display:grid;grid-template-columns:1.04fr 1fr;gap:50px;align-items:center}.nc-eyebrow,.nc-kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.105em;font-weight:850;color:var(--red)}.nc-eyebrow{background:#fff4cc;border:1px solid #edd8a0;color:#855c20;padding:8px 12px;border-radius:999px;letter-spacing:.03em}.nc-lead{font-size:18px;line-height:1.65;max-width:540px}.nc-checks{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0;color:#315b45;font-size:12px;font-weight:800}.nc-checks span,.nc-trust{display:flex;align-items:center;gap:5px}.nc-btn{display:inline-flex;justify-content:center;align-items:center;gap:18px;background:#245a43;color:#fff!important;font-weight:850;border:0;border-radius:14px;padding:17px 24px;box-shadow:0 5px 0 #163f2e;font-size:15px;cursor:pointer;transition:transform .2s,background .2s}.nc-btn:hover{background:#194d37;transform:translateY(-2px)}.nc-btn:disabled{opacity:.63;cursor:not-allowed;transform:none}.nc-trust{margin-top:17px;font-size:12px;color:var(--muted)}.nc-hero-art{min-height:465px;position:relative;isolation:isolate;display:grid;place-items:center;border-radius:28px;background:radial-gradient(circle at 15% 0,#fff7dc,transparent 50%),#e7d6be;border:1px solid #fff9;overflow:hidden;padding:28px}.nc-hero-art:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#fff5 0,#fff5 1px,transparent 1px,transparent 28px);z-index:-1}.nc-art-label{position:absolute;top:19px;left:20px;right:20px;display:flex;justify-content:space-between;color:#6b6252;font-size:9px;font-weight:800;letter-spacing:.1em}.nc-art-spark{position:absolute;color:#b68b35;font-size:27px}.nc-art-spark-a{top:22%;left:9%}.nc-art-spark-b{right:8%;top:19%;font-size:46px}.nc-art-spark-c{right:9%;bottom:20%}.nc-cover-stack{position:relative;width:100%;height:335px;max-width:475px}.nc-cover-stack>div{position:absolute;width:47%;top:16px}.nc-stack-back{left:0;transform:rotate(-12deg) translateY(31px)}.nc-cover-stack .nc-stack-front{left:26%;top:0;width:49%;z-index:2;transform:rotate(-3deg)}.nc-stack-right{right:0;transform:rotate(11deg) translateY(45px);z-index:1}.nc-cover{aspect-ratio:.73;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:5px;padding:14px 10px;border:2px solid #fffbef;border-left:7px solid #0002;border-radius:4px 9px 9px 4px;box-shadow:4px 4px 0 #fffaf0,6px 6px 0 #bcb3a1,13px 18px 25px #45362828;text-align:center;overflow:hidden;max-width:100%}.nc-cover-top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:8px;letter-spacing:.1em;font-weight:800;color:#376044;border-bottom:1px solid #315b4530;padding-bottom:6px}.nc-cover strong{font-size:clamp(16px,2.4vw,29px);font-weight:900;letter-spacing:-.045em;line-height:1.05;color:#a33240}.nc-cover svg:not(.nc-cover-top svg){width:100%;max-height:64%;min-height:0}.nc-cover small{font-size:6px;letter-spacing:.1em;color:#465b4d;font-weight:750}.nc-art-note{position:absolute;bottom:18px;left:19px;background:#fffdf5;padding:10px 15px 10px 10px;border-radius:13px;display:flex;gap:9px;align-items:center;box-shadow:0 4px 15px #47392812;z-index:3}.nc-note-icon{display:grid;place-items:center;width:34px;height:34px;background:#e1ebda;border-radius:9px;color:#245a43}.nc-art-note strong,.nc-art-note small{display:block}.nc-art-note strong{font-size:12px}.nc-art-note small{font-size:10px;color:#56665c}.nc-benefit-strip{display:flex;justify-content:space-around;gap:14px;padding-block:24px;background:#fffdf7;border-bottom:1px solid #e7e4d9}.nc-benefit-strip span{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:#42614c}.nc-benefit-strip svg{width:20px;color:#b4454b}.nc-section{padding-block:70px}.nc-heading{text-align:center;max-width:730px;margin:0 auto 34px}.nc-heading h2{margin-top:10px}.nc-heading p{font-size:16px}.nc-three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.nc-three article{position:relative;background:#e7efdf;border:1px solid #d5e5cb;border-radius:22px;padding:25px}.nc-three article:nth-child(2){background:#fae9dc;border-color:#f0d9c8}.nc-three article:nth-child(3){background:#fff1c9;border-color:#f4e3a9}.nc-step-icon{width:49px;height:49px;border-radius:14px;background:#fffdf7;display:grid;place-items:center;color:var(--green);margin-bottom:17px}.nc-step-number{position:absolute;right:23px;top:22px;color:#657966;font-weight:800;font-size:12px}.nc-catalog-section{background:#f6eee3;border-block:1px solid #eee3d4}.nc-catalog{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.nc-catalog article{background:#fffdf7;border:1px solid #e9e0d3;border-radius:18px;overflow:hidden}.nc-product-art{display:grid;place-items:center;padding:24px 22px 30px;min-height:220px}.nc-product-art .nc-cover{width:100%;max-width:155px}.nc-product-art .nc-cover strong{font-size:19px}.nc-product-art .nc-cover-top{font-size:6px}.nc-product-info{padding:20px}.nc-product-info h3{font-size:18px}.nc-product-info p{font-size:13px;margin-top:6px}.nc-center{text-align:center;margin-top:30px}.nc-preview{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:60px}.nc-preview h2{margin-top:12px}.nc-preview-art{display:grid;place-items:center;padding:35px;border-radius:24px;transition:background .3s}.nc-sheet{width:100%;max-width:290px;aspect-ratio:.76;background:#fff;padding:20px;border:1px solid #d4c8b7;box-shadow:7px 9px 0 #67503a20;border-radius:3px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;gap:10px}.nc-sheet span,.nc-sheet small{font-size:8px;letter-spacing:.075em;color:#56665c;font-weight:750}.nc-sheet h3{color:var(--red);font-size:23px}.nc-sheet>svg{width:100%;height:45%;min-height:0}.nc-sheet-dash{border:1px dashed #c2b7a7;border-radius:8px;padding:12px;display:flex;gap:6px;justify-content:center;align-items:center;font-size:11px}.nc-controls{display:flex;align-items:center;gap:10px;margin-top:25px}.nc-controls button{background:#e7eddf;border:0;border-radius:50%;width:37px;height:37px;color:var(--green);display:grid;place-items:center;cursor:pointer}.nc-controls .nc-dot{width:10px;height:10px;background:#bfcbbc}.nc-controls .nc-dot.active{background:var(--red);width:23px;border-radius:7px}.nc-pause{background:none;border:0;padding:10px 0;font-size:12px;text-decoration:underline;color:var(--muted);cursor:pointer}.nc-offer{background:#245a43;color:#fff8e8;scroll-margin-top:12px}.nc-offer .nc-heading p,.nc-offer .nc-kicker{color:#e7eacd}.nc-plan{display:grid;grid-template-columns:.8fr 1.2fr;gap:36px;align-items:center;background:#fffdf7;color:var(--ink);border:3px solid #e6bd61;border-radius:25px;padding:34px;max-width:800px;margin:auto}.nc-plan-visual{display:grid;place-items:center;background:#eaf0e2;border-radius:18px;padding:28px}.nc-plan-visual .nc-cover{max-width:205px;width:100%}.nc-plan-label{display:inline-flex;align-items:center;gap:6px;color:#9e3741;background:#fae3dd;border-radius:999px;padding:6px 10px;font-size:10px;font-weight:850}.nc-plan h3{font-size:31px;margin-top:12px}.nc-plan ul{list-style:none;padding:0;margin:18px 0}.nc-plan li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #e8e7dc;font-size:14px}.nc-plan li svg{color:#28764e;flex-shrink:0}.nc-price{font-size:40px;font-weight:900;color:var(--green)}.nc-pending{font-size:13px;font-weight:700;margin-bottom:15px!important}.nc-plan .nc-btn{width:100%;font-size:14px}.nc-plan-trust{display:flex;align-items:center;gap:5px;font-size:10px;margin-top:14px;color:var(--muted)}.nc-faq{max-width:850px}.nc-faq details{background:#fff7ea;border:1px solid #eee1ca;margin-top:10px;border-radius:12px;padding:16px 19px}.nc-faq summary{font-weight:750;cursor:pointer}.nc-footer{background:#f0e8d9;padding:26px 0;color:#4c6052;font-size:12px}.nc-footer .nc-wrap{display:flex;justify-content:space-between;gap:12px}.nc-footer span:first-child{display:flex;align-items:center;gap:7px;font-weight:850}.nc-mobile-cta{display:none}
-@media(max-width:780px){.nc-wrap{padding-inline:19px}.nc-nav{padding-block:13px}.nc-brand{font-size:17px}.nc-logo{width:39px;height:39px}.nc-nav-link{font-size:12px}.nc-hero{padding:29px 0 35px}.nc-hero-grid,.nc-preview,.nc-plan{grid-template-columns:1fr;gap:24px}.nc-copy{text-align:center}.nc h1{font-size:clamp(35px,9.5vw,49px);margin:15px 0}.nc-lead{font-size:16px}.nc-checks,.nc-trust{justify-content:center}.nc-checks{gap:7px;font-size:11px;margin:20px 0}.nc-copy .nc-btn{width:100%}.nc-hero-art{min-height:340px;padding:20px 14px;border-radius:22px}.nc-cover-stack{height:250px;max-width:370px}.nc-cover-stack>div{max-width:150px}.nc-cover-stack .nc-stack-front{max-width:163px}.nc-cover strong{font-size:20px}.nc-art-label{font-size:8px;left:13px;right:13px}.nc-art-note{bottom:12px;left:12px}.nc-benefit-strip{padding-block:17px;gap:6px}.nc-benefit-strip span{flex-direction:column;text-align:center;font-size:10px;gap:4px}.nc-section{padding-block:48px}.nc-heading{margin-bottom:24px}.nc-three{grid-template-columns:1fr;gap:10px}.nc-three article{padding:19px;border-radius:17px}.nc-catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nc-product-art{padding:15px 10px 22px;min-height:0}.nc-product-art .nc-cover strong{font-size:15px}.nc-product-info{padding:13px}.nc-product-info h3{font-size:16px}.nc-product-info p{font-size:12px}.nc-preview-art{padding:25px}.nc-plan{padding:21px}.nc-plan-visual{padding:22px}.nc-plan-visual .nc-cover{max-width:145px}.nc-footer{padding-bottom:85px}.nc-footer .nc-wrap{flex-direction:column}.nc-mobile-cta{position:fixed;bottom:0;left:0;right:0;background:#245a43;color:white!important;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:15px 20px calc(15px + env(safe-area-inset-bottom));font-size:14px;font-weight:850}}
-@media(prefers-reduced-motion:reduce){.nc *{transition:none!important;animation:none!important}}
-
-.nc-theme-section{background:#fff8e8;position:relative;border-block:1px solid #f1e4cb}.nc-theme-heading{text-align:center;max-width:770px;margin:0 auto 32px}.nc-theme-tag{display:inline-flex;align-items:center;gap:7px;background:#f8e6ab;color:#674712;border-radius:999px;padding:8px 13px;font-weight:850;font-size:11px;letter-spacing:.04em}.nc-theme-heading h2{margin-top:17px}.nc-theme-heading h2 em{font-style:normal;color:var(--red)}.nc-theme-heading p{max-width:650px;margin:15px auto 0}.nc-theme-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:22px 0}.nc-theme-tabs button{padding:9px 15px;border-radius:999px;border:1px solid #a9c4a9;background:#fffdf7;color:#28573e;cursor:pointer;font-weight:750;font-size:13px}.nc-theme-tabs button[aria-pressed=true]{background:#245a43;color:white;border-color:#245a43}.nc-theme-count{text-align:center;color:#677766;font-size:12px;margin-bottom:20px}.nc-theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.nc-theme-card{display:flex;flex-direction:column;text-align:left;gap:13px;border:1px solid #ffffff;border-radius:21px;padding:13px;box-shadow:0 5px 0 #443a2420;color:#263c33;cursor:pointer;transition:transform .2s,box-shadow .2s;min-width:0}.nc-theme-card:hover{transform:translateY(-3px);box-shadow:0 8px 12px #443a2415}.nc-theme-image{border-radius:13px;overflow:hidden;background:#fffdf8;aspect-ratio:540/385}.nc-theme-image img{width:100%;height:100%;object-fit:contain;display:block}.nc-theme-title{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 3px 3px}.nc-theme-title strong,.nc-theme-title small{display:block}.nc-theme-title strong{font-size:16px;line-height:1.2}.nc-theme-title small{font-size:10px;font-weight:700;color:#53664f;margin-bottom:4px}.nc-theme-zoom{display:grid;place-items:center;background:#fff9;border-radius:50%;width:28px;height:28px;flex-shrink:0;font-size:20px;font-weight:800}.nc-theme-more{text-align:center;margin-top:25px}.nc-theme-more button{display:inline-flex;align-items:center;gap:8px;border:1px solid #245a43;background:transparent;color:#245a43;border-radius:12px;padding:11px 18px;font-weight:800;cursor:pointer}.nc-theme-empty{margin:0 auto;max-width:650px;border:1px dashed #c9cdb8;background:#fffdf7;border-radius:16px;padding:20px;display:flex;align-items:center;gap:15px;font-size:14px;color:#546b54}.nc-theme-empty svg{flex-shrink:0}.nc-theme-overlay{position:fixed;inset:0;background:#172c24c9;z-index:200;display:grid;place-items:center;padding:18px}.nc-theme-dialog{width:min(720px,100%);max-height:90vh;overflow:auto;border-radius:20px;background:#fffdf7;padding:20px;box-shadow:0 12px 60px #0004}.nc-theme-dialog-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:20px}.nc-theme-dialog-top button{border:0;background:#e7eee2;border-radius:50%;height:38px;width:38px;font-size:28px;cursor:pointer;color:#245a43}.nc-theme-dialog img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain}.nc-theme-dialog p{font-size:12px;text-align:center}
-@media(max-width:780px){.nc-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nc-theme-card{padding:8px;border-radius:15px;gap:9px}.nc-theme-image{border-radius:9px}.nc-theme-title strong{font-size:13px}.nc-theme-title small{font-size:9px}.nc-theme-zoom{width:23px;height:23px;font-size:16px}.nc-theme-tabs{gap:6px}.nc-theme-tabs button{font-size:11px;padding:7px 10px}.nc-theme-heading h2{font-size:32px}}
-
-/* Integrated character-first holiday storefront */
-.nc{--red:#b92e43;--green:#245b43;--paper:#fffaf0;--ink:#254938;font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif}.nc h1,.nc h2,.nc h3{font-weight:900}.nc-top{background:#245b43;color:#fff6d9}.nc-nav-actions{display:flex;align-items:center;gap:18px;font-size:13px;font-weight:800}.nc-nav-link{background:#e6efdb;border-radius:999px;padding:10px 16px}.nc-hero{background:radial-gradient(circle at 95% 4%,#ffe6a3,transparent 45%),linear-gradient(110deg,#fff5dc,#fce4dc 60%,#e4f1d9);padding:58px 0 68px}.nc-family-stage{position:relative;min-height:440px;background:#dcefdc;border:4px solid #fff;border-radius:36px;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 9px 0 #c4dfbe;isolation:isolate}.nc-family-stage:before{content:"";position:absolute;inset:0;background:radial-gradient(#fff9 2px,transparent 2px) 0 0/27px 27px;z-index:-1}.nc-family{display:flex;width:100%;padding:25px 12px;align-items:end;justify-content:center}.nc-family .nc-costume{width:41%;flex-shrink:0;filter:drop-shadow(0 5px 2px #21472a25)}.nc-family .nc-costume:nth-child(1){transform:rotate(-8deg) translateX(18px) translateY(9px)}.nc-family .nc-costume:nth-child(2){z-index:2;width:46%}.nc-family .nc-costume:nth-child(3){transform:rotate(8deg) translateX(-18px) translateY(9px)}.nc-stage-badge{position:absolute;top:18px;left:18px;display:flex;align-items:center;gap:7px;border-radius:999px;background:#fffdf4;color:#91601f;padding:8px 12px;font-size:12px;font-weight:900}.nc-stage-stars{position:absolute;top:18%;right:12%;color:#b38a35;font-size:27px}.nc-stage-footer{position:absolute;bottom:17px;left:15px;right:15px;display:flex;flex-direction:column;align-items:center;gap:4px}.nc-stage-footer span{display:flex;align-items:center;gap:6px;color:#245b43;font-weight:900;font-size:15px}.nc-stage-footer small{font-size:10px;color:#53664f}.nc-try{display:grid;grid-template-columns:1fr .82fr;gap:48px;align-items:center}.nc-try h2{margin-top:14px}.nc-choice-row{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0}.nc-choice-row button{border:1px solid #bdd1b9;background:#fffdf7;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:800;color:#245b43;cursor:pointer}.nc-choice-row button[aria-pressed=true]{background:#245b43;color:white}.nc-upload{display:inline-flex;gap:8px;align-items:center;border-radius:13px;background:#245b43;color:white;font-weight:800;padding:13px 18px;cursor:pointer;position:relative;overflow:hidden}.nc-upload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.nc-upload:focus-within{outline:3px solid #dfad42;outline-offset:3px}.nc-remove-photo{display:inline-flex;align-items:center;gap:5px;margin-left:12px;color:#a33240;background:none;border:0;cursor:pointer;font-size:12px}.nc-privacy{font-size:12px}.nc-try-art{display:flex;flex-direction:column;align-items:center;border-radius:28px;padding:18px;border:3px solid #fff;box-shadow:0 6px 0 #263c3320}.nc-try-art .nc-costume{width:min(100%,250px)}.nc-try-art small{font-size:11px;color:#56665c}.nc-character-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.nc-character-grid article{border:3px solid white;border-radius:24px;display:flex;flex-direction:column;align-items:center;padding:16px 10px;box-shadow:0 5px 0 #46352915}.nc-character-grid .nc-costume{width:100%;max-width:170px}.nc-character-grid strong{font-size:15px;text-align:center}.nc-bonus-section{background:#fff0d2}.nc-bonus-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.nc-bonus-grid article{display:flex;flex-direction:column;border:2px solid white;background:#fffdf7;border-radius:22px;overflow:hidden}.nc-bonus-art{display:grid;place-items:center;height:130px;position:relative;color:#245b43}.nc-bonus-art span{position:absolute;right:14px;top:9px;color:#245b4399;font-weight:900;font-size:19px}.nc-bonus-copy{padding:18px}.nc-bonus-copy small{color:#b92e43;font-size:10px;font-weight:900;letter-spacing:.1em}.nc-bonus-copy h3{margin-top:6px}.nc-bonus-copy p{font-size:14px}.nc-real-preview{background:#e5efdc;border:3px solid white;border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:12px;align-items:center;box-shadow:0 5px 0 #c5ddbd}.nc-real-preview img{width:100%;height:auto;aspect-ratio:540/385;object-fit:contain;background:white;border-radius:12px}.nc-real-preview span{color:#245b43;font-size:10px;font-weight:900;letter-spacing:.1em}.nc-plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:930px;margin:auto;align-items:stretch}.nc-price-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;background:#fffdf7;color:var(--ink);border:3px solid #fffdf7;border-radius:27px;padding:26px}.nc-premium{border-color:#f9cf64;box-shadow:0 7px 0 #dda93f}.nc-best{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;background:#ffe08a;border-radius:12px;color:#76551a;padding:9px;font-size:12px;font-weight:900;margin-bottom:12px}.nc-plan-characters{display:flex;align-items:center;justify-content:center;width:100%;gap:0;background:#e8f1df;border-radius:17px;margin:13px 0;padding:7px;min-height:135px}.nc-plan-characters .nc-costume{width:32%;max-height:160px}.nc-plan-characters img{width:38%;height:auto;object-fit:contain;border-radius:8px;border:3px solid white;transform:rotate(5deg)}.nc-price-card h3{font-size:29px}.nc-price-card .nc-price{margin-top:5px;font-size:45px}.nc-price-card ul{list-style:none;padding:0;margin:18px 0;flex:1;width:100%}.nc-price-card li{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid #e7e9db;font-size:14px}.nc-price-card li svg{color:#288550;flex-shrink:0}.nc-price-card .nc-btn{width:100%}.nc-extra-line{font-weight:900;color:#a33240}.nc-guarantee{max-width:680px;margin:32px auto 0;border:2px dashed #fff7df66;border-radius:22px;padding:20px;display:flex;align-items:center;gap:16px}.nc-guarantee svg{color:#f9cf64;flex-shrink:0}.nc-guarantee p{color:#e7eacd}.nc-theme-section{background:#fff9e9}.nc-theme-card{border:2px solid #fff;box-shadow:0 5px 0 #443a2418}.nc-theme-image{width:100%}
-@media(max-width:780px){.nc-nav-actions{gap:8px;font-size:10px}.nc-nav-actions>a:first-child{display:none}.nc-nav-link{padding:8px 11px}.nc-hero{padding:27px 0 40px}.nc-family-stage{min-height:300px;border-radius:25px}.nc-stage-badge{font-size:10px;top:10px;left:10px}.nc-stage-footer small{font-size:9px}.nc-try,.nc-plan-grid{grid-template-columns:1fr;gap:20px}.nc-character-grid,.nc-bonus-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nc-character-grid article{padding:8px;border-radius:17px}.nc-character-grid strong{font-size:13px}.nc-bonus-copy{padding:12px}.nc-bonus-copy h3{font-size:16px}.nc-bonus-copy p{font-size:12px}.nc-bonus-art{height:93px}.nc-bonus-art svg{width:39px}.nc-price-card{padding:20px}.nc-real-preview{padding:13px}.nc-try-art .nc-costume{max-width:185px}}
+.ml{--green:#205943;--red:#c43a4c;--ink:#203f35;--muted:#4b655b;--cream:#fff9ec;background:var(--cream);color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;line-height:1.55;overflow:hidden}
+.ml *{box-sizing:border-box}.ml a{color:inherit;text-decoration:none}.ml h1,.ml h2,.ml h3,.ml p{margin:0}.ml h1,.ml h2,.ml h3{font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;font-weight:900;letter-spacing:-.05em;line-height:1.08}.ml h1{font-size:clamp(2.65rem,5.1vw,4.75rem);margin:18px 0}.ml h1 em{color:var(--red);font-style:normal}.ml h2{font-size:clamp(2rem,4.1vw,3.45rem)}.ml h3{font-size:1.35rem}.ml p{color:var(--muted);margin-top:12px}.ml-wrap{max-width:1180px;margin:0 auto;padding-inline:26px}.ml-top{background:var(--green);color:#fff8d9;display:flex;align-items:center;justify-content:center;gap:9px;font-size:12px;font-weight:800;text-align:center;padding:9px 14px}.ml-header{display:flex;align-items:center;justify-content:space-between;padding-block:20px}.ml-logo{display:flex;align-items:center;gap:10px;font-size:22px;line-height:1;font-weight:900;letter-spacing:-.06em}.ml-logo>span{width:45px;height:45px;border-radius:14px;display:grid;place-items:center;background:#ffdf78;transform:rotate(-7deg)}.ml-logo b{color:var(--red)}.ml-logo small{display:block;font-size:12px;letter-spacing:.12em;margin-top:5px}.ml-header nav{display:flex;align-items:center;gap:23px;font-size:13px;font-weight:800}.ml-nav-buy{display:flex;align-items:center;gap:7px;border:1px solid #bad3b8;border-radius:999px;padding:9px 14px;background:#e8f1df}.ml-hero{background:radial-gradient(circle at 88% 3%,#ffdd8a,transparent 36%),linear-gradient(110deg,#fff4d9,#ffedf0 61%,#e5f1d9);padding:53px 0 66px}.ml-hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:center}.ml-label{display:inline-flex;align-items:center;gap:7px;background:#ffe69d;color:#715017;border-radius:999px;padding:7px 13px;font-size:11px;font-weight:900;letter-spacing:.055em;text-transform:uppercase}.ml-label-hero{background:#e0efda;color:var(--green)}.ml-hero-copy>p{font-size:18px;line-height:1.65}.ml-hero-pills{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.ml-hero-pills span{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;background:#fffaf1;border:1px solid #e8e8cc;border-radius:999px;padding:6px 9px}.ml-hero-pills svg{color:#21834e}.ml-cta{display:inline-flex;align-items:center;justify-content:center;gap:15px;background:#21804b;color:white!important;border:0;border-radius:15px;padding:17px 24px;font-size:16px;font-weight:900;box-shadow:0 5px 0 #155f36;cursor:pointer;transition:transform .2s,background .2s}.ml-cta:hover{background:#196d40;transform:translateY(-2px)}.ml-cta:disabled{opacity:.65;cursor:not-allowed;transform:none}.ml-trust{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#536c5d;margin-top:17px}.ml-desk{position:relative;min-height:445px;background:#d8ecd2;border:4px solid white;border-radius:32px;box-shadow:0 8px 0 #c9e0be;isolation:isolate;overflow:hidden;display:grid;place-items:center}.ml-desk:before{content:"";position:absolute;inset:0;background:radial-gradient(#fff9 2px,transparent 2px) 0 0/25px 25px;z-index:-1}.ml-desk-heading{position:absolute;top:18px;left:18px;display:flex;align-items:center;gap:6px;color:var(--green);font-size:10px;font-weight:900;letter-spacing:.12em}.ml-desk-spark{position:absolute;color:#e3ac3e;font-size:35px}.ml-spark-a{left:8%;top:23%}.ml-spark-b{right:8%;top:13%}.ml-desk-sheet{position:absolute;border:6px solid white;border-radius:8px;background:white;box-shadow:0 8px 16px #23463525;width:60%;overflow:visible}.ml-desk-sheet img{display:block;width:100%;height:auto;border-radius:3px}.ml-desk-back{left:6%;top:17%;transform:rotate(-12deg)}.ml-desk-right{right:6%;top:24%;transform:rotate(12deg)}.ml-desk-main{width:72%;z-index:2;top:32%;transform:rotate(-3deg)}.ml-sheet-sticker{position:absolute;bottom:-9px;right:-9px;background:var(--red);color:white;padding:6px 10px;border-radius:999px;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:900}.ml-desk-mini{display:flex;position:absolute;bottom:16%;left:10%;right:10%;gap:8px;z-index:3;justify-content:center}.ml-desk-mini img{width:29%;height:auto;object-fit:contain;border:4px solid white;border-radius:6px;box-shadow:0 4px 9px #23463520}.ml-desk-mini img:first-child{transform:rotate(-7deg)}.ml-desk-mini img:last-child{transform:rotate(6deg)}.ml-desk-bottom{position:absolute;bottom:14px;left:15px;right:15px;display:flex;flex-direction:column;align-items:center;gap:2px}.ml-desk-bottom>span{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px}.ml-desk-bottom small{font-size:10px;color:#536c5d}.ml-facts{display:grid;grid-template-columns:repeat(3,1fr);background:#fffdf7;border:2px solid #f0e7cb;position:relative;margin-top:-24px;border-radius:23px;box-shadow:0 5px 0 #e9dfc7;padding-block:17px;max-width:1080px}.ml-facts>div{display:grid;grid-template-columns:36px auto;align-items:center;justify-content:center;column-gap:9px;padding:7px}.ml-facts>div+div{border-left:1px solid #e7e4d8}.ml-facts svg{grid-row:span 2;width:32px;height:32px;background:#e2efdf;border-radius:10px;padding:6px;color:#257d4a}.ml-facts>div:nth-child(2) svg{background:#e1e8ff;color:#4d66b5}.ml-facts>div:nth-child(3) svg{background:#f9dbe4;color:#bc425c}.ml-facts strong{font-size:14px}.ml-facts span{font-size:11px;color:var(--muted)}.ml-ribbon{padding:33px 0 0;overflow:hidden}.ml-track{display:flex;width:max-content;animation:ml-scroll 49s linear infinite;gap:12px}.ml-track-strip{display:flex;gap:12px}.ml-track:hover,.ml-paused{animation-play-state:paused}.ml-ribbon-item{width:176px;flex-shrink:0;padding:9px;border:2px solid white;border-radius:15px;text-align:center}.ml-ribbon-item img{width:100%;height:auto;border-radius:8px;display:block}.ml-ribbon-item strong{font-size:12px}.ml-motion{display:block;margin:8px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;font-size:11px;cursor:pointer}@keyframes ml-scroll{to{transform:translateX(calc(-50% - 6px))}}.ml-section{padding-block:67px}.ml-section-head{text-align:center;max-width:790px;margin:0 auto 32px}.ml-section-head h2{margin-top:13px}.ml-section-head p{font-size:16px;max-width:680px;margin:13px auto 0}.ml-tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:22px 0 10px}.ml-tabs button,.ml-outline{border:1px solid #a7c6ae;background:#fffdf7;border-radius:999px;color:var(--green);padding:9px 15px;font-size:13px;font-weight:800;cursor:pointer}.ml-tabs button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}.ml-gallery-count{font-size:12px;color:var(--muted);text-align:center;margin-bottom:18px}.ml-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.ml-theme{border:2px solid white;border-radius:19px;padding:10px;box-shadow:0 4px 0 #243e3019;cursor:pointer;color:var(--ink);text-align:left;transition:transform .2s;min-width:0}.ml-theme:hover{transform:translateY(-3px)}.ml-theme-img{background:white;border-radius:11px;position:relative;overflow:hidden;aspect-ratio:540/385}.ml-theme-img img{width:100%;height:100%;object-fit:contain;display:block}.ml-christmas-tag{position:absolute;top:6px;left:6px;display:flex;align-items:center;gap:3px;background:var(--green);color:white;padding:3px 7px;border-radius:999px;font-size:9px;font-weight:800}.ml-theme-name{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:10px 2px 3px;font-size:14px;font-weight:900}.ml-theme-name>span:last-child{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff9;flex-shrink:0;font-size:18px}.ml-center{text-align:center;margin-top:26px}.ml-outline{display:inline-flex;align-items:center;gap:9px;padding:12px 19px}.ml-dialog{width:min(760px,92vw);max-height:90vh;border:0;border-radius:20px;padding:18px;background:#fffaf0;color:var(--ink);margin:auto;overflow:auto}.ml-dialog::backdrop{background:#173b30bd}.ml-dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;gap:12px}.ml-dialog-head button{border:0;background:#e2efdf;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;cursor:pointer}.ml-dialog img{width:100%;height:auto;max-height:65vh;object-fit:contain;background:white}.ml-dialog p{font-size:12px;text-align:center}.ml-holiday{background:#e3efda;border-radius:46px 46px 0 0;border-block:1px solid #d6e5c9}.ml-holiday-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.ml-holiday-grid article{background:#fffaf0;border:3px solid white;border-radius:25px;overflow:hidden;padding:22px}.ml-holiday-grid .ml-holiday-side{background:#fff0dc}.ml-holiday-copy{margin-bottom:16px}.ml-holiday-icon{display:grid;place-items:center;background:#f3dce0;color:var(--red);width:47px;height:47px;border-radius:15px;margin-bottom:13px}.ml-holiday-side .ml-holiday-icon{background:#ffe394;color:#98630e}.ml-holiday-samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ml-holiday-samples img{width:100%;height:auto;border:3px solid white;border-radius:9px;display:block}.ml-how-grid{display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:stretch}.ml-steps{display:grid;gap:10px}.ml-step{display:flex;align-items:center;text-align:left;gap:14px;background:#fffdf7;border:2px solid #ebe5d1;border-radius:20px;padding:17px;cursor:pointer;color:var(--ink)}.ml-step[aria-pressed=true]{background:#e5efd9;border-color:#a2c3a0}.ml-step-icon{width:48px;height:48px;flex-shrink:0;border-radius:15px;display:grid;place-items:center;background:#ffdf78;color:var(--green)}.ml-step>span:nth-child(2){flex:1}.ml-step>span:nth-child(2)>*{display:block}.ml-step small{font-size:10px;font-weight:900;letter-spacing:.1em;color:var(--red)}.ml-step strong{font-size:18px;font-weight:900;line-height:1.2;margin:4px 0}.ml-step span span{font-size:13px;color:var(--muted)}.ml-step>svg{flex-shrink:0}.ml-fold-stage{display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#e7e1fa;border:3px solid white;box-shadow:0 5px 0 #d8cdef;border-radius:26px;padding:18px;min-height:320px;gap:15px}.ml-fold-top{display:flex;justify-content:space-between;width:100%;font-size:10px;font-weight:900;letter-spacing:.12em;color:#665499}.ml-fold-visual{width:100%;display:flex;align-items:center;justify-content:center;min-height:190px;animation:ml-appear .3s ease-out}.ml-fold-paper{position:relative;width:75%;max-width:340px;border:5px solid white;border-radius:5px;box-shadow:0 8px 15px #554a7b30;transform:rotate(-3deg)}.ml-fold-paper img{width:100%;height:auto;display:block}.ml-fold-line{position:absolute;top:0;bottom:0;left:50%;border-left:3px dashed #c43a4c}.ml-fold-scissors{position:absolute;top:35%;left:46%;color:var(--red);background:white;border-radius:50%;padding:5px}.ml-folding{transform:rotate(3deg) perspective(650px) rotateY(18deg)}.ml-fold-book{display:flex;width:76%;max-width:320px;aspect-ratio:1.3;transform:rotate(-5deg);filter:drop-shadow(0 9px 5px #554a7b25)}.ml-book-cover,.ml-book-page{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;width:50%;gap:8px;padding:9px;border:3px solid white;border-radius:5px;background:#d0e6c6;color:var(--green);font-weight:800}.ml-book-page{background:white;color:#665499;border-left:2px solid #e8dcd1}.ml-book-cover small{font-size:8px}.ml-fold-note{font-size:11px;color:#665499;text-align:center}.ml-step-controls{display:flex;gap:8px}.ml-step-controls button{display:grid;place-items:center;border:0;background:white;color:#665499;border-radius:50%;width:31px;height:31px;cursor:pointer;font-weight:900}.ml-step-controls button[aria-pressed=true]{background:#665499;color:white}@keyframes ml-appear{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}.ml-use-section{background:#fce5e5}.ml-use-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.ml-use-grid article{background:#fffdf7;border:3px solid white;border-radius:25px;padding:24px}.ml-use-natal>svg{color:var(--green)}.ml-use-party>svg{color:var(--red)}.ml-use-grid h3{margin-top:12px}.ml-audience{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:22px}.ml-audience span{background:#fff8ed;border:1px solid #f3d2cc;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800}.ml-extras{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.ml-extras article{padding:18px;border:2px solid white;border-radius:20px}.ml-extra-icon{display:flex;justify-content:space-between;align-items:center;color:var(--green);margin-bottom:17px}.ml-extra-icon span{font-weight:900;font-size:13px;opacity:.7}.ml-extras h3{font-size:19px}.ml-extras p{font-size:13px}.ml-offer{background:var(--green);color:#fff9ed;border-radius:46px 46px 0 0;scroll-margin-top:12px}.ml-offer .ml-section-head p{color:#dbeed9}.ml-plans{display:grid;grid-template-columns:1fr 1fr;gap:23px;max-width:900px;margin:auto;align-items:stretch}.ml-plan{position:relative;display:flex;flex-direction:column;align-items:flex-start;background:#fffdf7;border:3px solid #fffdf7;border-radius:28px;color:var(--ink);padding:25px}.ml-plan-full{border-color:#ffd775;box-shadow:0 6px 0 #d9ae4d}.ml-plan-ribbon{display:flex;align-items:center;justify-content:center;gap:6px;background:#ffe49b;color:#73501d;width:100%;border-radius:11px;padding:8px;font-size:11px;font-weight:900;margin-bottom:13px}.ml-plan-kicker{font-size:12px;font-weight:900;padding:6px 11px;border-radius:999px}.ml-plan-pics{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:12px 0 17px;padding:12px;border-radius:15px}.ml-plan-photo{display:block;width:100%;height:auto;border:3px solid white;border-radius:7px}.ml-plan-photo.p0{transform:rotate(-3deg)}.ml-plan-photo.p1{transform:rotate(4deg)}.ml-plan h3{font-size:35px}.ml-plan-holiday{display:flex;align-items:center;gap:5px;background:#e4efdb;color:var(--green);font-size:11px;font-weight:800;border-radius:999px;padding:6px 9px;margin-top:10px}.ml-price{font-size:56px;letter-spacing:-.075em;font-weight:900;color:var(--green);line-height:1.15;margin-top:14px}.ml-price small{font-size:23px;letter-spacing:-.02em}.ml-once{font-size:12px;color:var(--muted)}.ml-plan ul{list-style:none;padding:0;margin:16px 0 22px;flex:1;width:100%}.ml-plan li{display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid #e9e9de;padding:8px 0;font-size:14px}.ml-plan li svg{color:#25804c;flex-shrink:0}.ml-plan .ml-cta{width:100%;font-size:14px;padding:15px}.ml-plan-security{font-size:10px;display:flex;align-items:center;gap:4px;color:var(--muted);margin-top:14px}.ml-guarantee{display:flex;align-items:center;gap:17px;border:2px dashed #ffffff60;border-radius:20px;padding:18px;max-width:620px;margin:32px auto 0}.ml-guarantee svg{color:#ffdb79;flex-shrink:0}.ml-guarantee p{color:#e0eedc;font-size:14px}.ml-faq{max-width:860px}.ml-faq details{border:1px solid #e7ddc8;background:#fffdf6;border-radius:14px;padding:16px 18px;margin:10px 0}.ml-faq summary{font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}.ml-faq summary::-webkit-details-marker{display:none}.ml-faq summary span{font-size:21px;color:var(--red)}.ml-faq p{font-size:14px}.ml-last{text-align:center;background:#fbe1e6;padding:45px 0}.ml-last svg{color:var(--green)}.ml-last h2{margin-top:12px}.ml-last .ml-cta{margin-top:20px}.ml-last .ml-cta svg{color:white}.ml-footer{background:#e6efdd;padding:22px 0;font-size:12px}.ml-footer .ml-wrap{display:flex;justify-content:space-between;gap:10px}.ml-mobile{display:none}.ml :focus-visible{outline:3px solid #bb7530;outline-offset:3px}
+@media(max-width:800px){.ml-wrap{padding-inline:17px}.ml-header{padding-block:13px}.ml-logo{font-size:18px}.ml-logo>span{width:37px;height:37px}.ml-header nav{gap:8px;font-size:11px}.ml-header nav>a:not(.ml-nav-buy){display:none}.ml-nav-buy{padding:8px 10px}.ml-hero{padding:25px 0 47px}.ml-hero-grid,.ml-how-grid,.ml-plans{grid-template-columns:1fr;gap:23px}.ml-hero-copy{text-align:center}.ml h1{font-size:clamp(38px,10vw,53px);margin:14px 0}.ml-hero-copy>p{font-size:16px}.ml-hero-pills,.ml-trust{justify-content:center}.ml-hero-pills{gap:5px;margin:16px 0}.ml-hero-pills span{font-size:10px;padding:5px 6px}.ml-hero-copy .ml-cta{width:100%}.ml-desk{min-height:340px;max-width:490px;width:100%;margin:auto;border-radius:24px}.ml-desk-sheet{border-width:4px}.ml-desk-heading{font-size:8px;left:12px;top:12px}.ml-desk-bottom>span{font-size:12px}.ml-facts{margin: -18px 13px 0;padding:12px 3px;border-radius:17px}.ml-facts>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:6px 3px}.ml-facts svg{width:27px;height:27px;padding:5px}.ml-facts strong{font-size:11px}.ml-facts span{font-size:9px}.ml-ribbon{padding-top:24px}.ml-ribbon-item{width:132px;padding:6px}.ml-section{padding-block:45px}.ml-section-head{margin-bottom:24px}.ml-section-head p{font-size:14px}.ml-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ml-theme{padding:7px;border-radius:14px}.ml-theme-name{font-size:12px;line-height:1.2}.ml-theme-img{border-radius:8px}.ml-theme-name>span:last-child{width:20px;height:20px}.ml-tabs{gap:6px}.ml-tabs button{padding:7px 10px;font-size:11px}.ml-holiday,.ml-offer{border-radius:25px 25px 0 0}.ml-holiday-grid,.ml-use-grid{grid-template-columns:1fr;gap:13px}.ml-holiday-grid article{padding:16px;border-radius:19px}.ml-step{padding:13px;gap:9px}.ml-step-icon{width:40px;height:40px}.ml-step strong{font-size:16px}.ml-step span span{font-size:12px}.ml-extras{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ml-extras article{padding:13px}.ml-extras h3{font-size:16px}.ml-extras p{font-size:12px}.ml-extras article:last-child{grid-column:span 2}.ml-plan{padding:20px;border-radius:22px}.ml-footer{padding-bottom:85px}.ml-footer .ml-wrap{flex-direction:column;gap:4px}.ml-mobile{display:flex;position:fixed;bottom:0;left:0;right:0;background:#21804b;color:white!important;align-items:center;justify-content:space-between;gap:8px;padding:15px 18px calc(15px + env(safe-area-inset-bottom));font-size:14px;font-weight:900;z-index:100}}
+@media(prefers-reduced-motion:reduce){.ml *{animation:none!important;transition:none!important}}
 `;
