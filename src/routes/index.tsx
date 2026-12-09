@@ -1,295 +1,61 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, BookOpen, Check, Gift, Lock, Palette, Printer, Scissors, ShieldCheck, Star, TreePine, X } from "lucide-react";
+import { ArrowRight, Check, Gift, Printer, Scissors, Palette, ShieldCheck, TreePine, X, ChevronDown } from "lucide-react";
 
 export const Route = createFileRoute("/")({
-  head: () => ({meta:[{title:"Mini Livrinhos para Colorir | Especial de Natal"},{name:"description",content:"Lembrancinhas de Natal com mini livrinhos para imprimir, dobrar e colorir."}]}),
+  head: () => ({meta:[{title:"Dobrinhas Mágicas | Especial de Natal"},{name:"description",content:"Mini livrinhos para imprimir, dobrar e colorir. Crie lembrancinhas de Natal e atividades para o ano inteiro."}]}),
   component: Landing,
 });
 
-// Preços e composição da referência. Confirmar acervo, direitos e entrega antes de ativar as vendas.
-const checkout = { basic:"", full:"" };
+// Conferir acervo, direitos de comercialização e entrega antes de habilitar os checkouts.
+const checkout = {basic:"",full:""};
 type Preview = {title:string;category:string;src:string};
-const themes: Preview[] = [
-  {
-    "title": "Feliz Natal",
-    "category": "Natal",
-    "src": "/images/natal/tema-01.webp"
-  },
-  {
-    "title": "Natal divertido",
-    "category": "Natal",
-    "src": "/images/natal/tema-02.webp"
-  },
-  {
-    "title": "Renas do Natal",
-    "category": "Natal",
-    "src": "/images/natal/tema-03.webp"
-  },
-  {
-    "title": "Papai Noel e amigos",
-    "category": "Natal",
-    "src": "/images/natal/tema-04.webp"
-  },
-  {
-    "title": "Árvore e boneco de neve",
-    "category": "Natal",
-    "src": "/images/natal/tema-05.webp"
-  },
-  {
-    "title": "Papai Noel clássico",
-    "category": "Natal",
-    "src": "/images/natal/tema-06.webp"
-  },
-  {
-    "title": "Mickey e Minnie de Natal",
-    "category": "Natal",
-    "src": "/images/natal/tema-07.webp"
-  },
-  {
-    "title": "Árvore e enfeites",
-    "category": "Natal",
-    "src": "/images/natal/tema-08.webp"
-  },
-  {
-    "title": "Papai Noel para colorir",
-    "category": "Natal",
-    "src": "/images/natal/tema-09.webp"
-  },
-  {
-    "title": "Natal na neve",
-    "category": "Natal",
-    "src": "/images/natal/tema-10.webp"
-  },
-  {
-    "title": "Natal Kawaii",
-    "category": "Natal",
-    "src": "/images/natal/tema-11.webp"
-  },
-  {
-    "title": "Natal Fofo",
-    "category": "Natal",
-    "src": "/images/natal/tema-12.webp"
-  },
-  {
-    "title": "Among Us de Natal",
-    "category": "Natal",
-    "src": "/images/natal/tema-13.webp"
-  },
-  {
-    "title": "Sinos e enfeites de Natal",
-    "category": "Natal",
-    "src": "/images/natal/tema-14.webp"
-  },
-  {
-    "title": "Cartões de Natal",
-    "category": "Natal",
-    "src": "/images/natal/tema-15.webp"
-  },
-  {
-    "title": "Barbie",
-    "category": "Princesas",
-    "src": "/images/natal/tema-16.webp"
-  },
-  {
-    "title": "Moana",
-    "category": "Princesas",
-    "src": "/images/natal/tema-17.webp"
-  },
-  {
-    "title": "Frozen",
-    "category": "Princesas",
-    "src": "/images/natal/tema-18.webp"
-  },
-  {
-    "title": "Pequena Sereia",
-    "category": "Princesas",
-    "src": "/images/natal/tema-19.webp"
-  },
-  {
-    "title": "Branca de Neve",
-    "category": "Princesas",
-    "src": "/images/natal/tema-20.webp"
-  },
-  {
-    "title": "Pocahontas",
-    "category": "Princesas",
-    "src": "/images/natal/tema-21.webp"
-  },
-  {
-    "title": "Valente",
-    "category": "Princesas",
-    "src": "/images/natal/tema-22.webp"
-  },
-  {
-    "title": "A Bela e a Fera",
-    "category": "Princesas",
-    "src": "/images/natal/tema-23.webp"
-  },
-  {
-    "title": "Enrolados",
-    "category": "Princesas",
-    "src": "/images/natal/tema-24.webp"
-  },
-  {
-    "title": "Aladdin",
-    "category": "Princesas",
-    "src": "/images/natal/tema-25.webp"
-  },
-  {
-    "title": "Batman",
-    "category": "Heróis",
-    "src": "/images/natal/tema-26.webp"
-  },
-  {
-    "title": "Ben 10",
-    "category": "Heróis",
-    "src": "/images/natal/tema-27.webp"
-  },
-  {
-    "title": "Homem-Aranha",
-    "category": "Heróis",
-    "src": "/images/natal/tema-28.webp"
-  },
-  {
-    "title": "Dragon Ball",
-    "category": "Heróis",
-    "src": "/images/natal/tema-29.webp"
-  },
-  {
-    "title": "Homem de Ferro",
-    "category": "Heróis",
-    "src": "/images/natal/tema-30.webp"
-  },
-  {
-    "title": "Jovens Titãs",
-    "category": "Heróis",
-    "src": "/images/natal/tema-31.webp"
-  },
-  {
-    "title": "Bob Esponja",
-    "category": "Desenhos e personagens",
-    "src": "/images/natal/tema-32.webp"
-  },
-  {
-    "title": "Bluey",
-    "category": "Desenhos e personagens",
-    "src": "/images/natal/tema-33.webp"
-  },
-  {
-    "title": "Carros",
-    "category": "Desenhos e personagens",
-    "src": "/images/natal/tema-34.webp"
-  },
-  {
-    "title": "Masha e o Urso",
-    "category": "Desenhos e personagens",
-    "src": "/images/natal/tema-35.webp"
-  },
-  {
-    "title": "Coraline",
-    "category": "Desenhos e personagens",
-    "src": "/images/natal/tema-36.webp"
-  },
-  {
-    "title": "Meninas Poderosas",
-    "category": "Desenhos e personagens",
-    "src": "/images/natal/tema-37.webp"
-  },
-  {
-    "title": "Rei Leão",
-    "category": "Desenhos e personagens",
-    "src": "/images/natal/tema-38.webp"
-  },
-  {
-    "title": "Detona Ralph",
-    "category": "Desenhos e personagens",
-    "src": "/images/natal/tema-39.webp"
-  },
-  {
-    "title": "Hello Kitty",
-    "category": "Desenhos e personagens",
-    "src": "/images/natal/tema-40.webp"
-  },
-  {
-    "title": "Divertida Mente",
-    "category": "Desenhos e personagens",
-    "src": "/images/natal/tema-41.webp"
-  },
-  {
-    "title": "Peppa Pig",
-    "category": "Desenhos e personagens",
-    "src": "/images/natal/tema-42.webp"
-  },
-  {
-    "title": "Kuromi",
-    "category": "Desenhos e personagens",
-    "src": "/images/natal/tema-43.webp"
-  },
-  {
-    "title": "Minecraft",
-    "category": "Jogos",
-    "src": "/images/natal/tema-44.webp"
-  },
-  {
-    "title": "Super Mario",
-    "category": "Jogos",
-    "src": "/images/natal/tema-45.webp"
-  },
-  {
-    "title": "Minecraft — construção",
-    "category": "Jogos",
-    "src": "/images/natal/tema-46.webp"
-  }
-];
-
-const byId=(n:number)=>themes[n-1];
-const featured=[6,12,3,18,26,33,16,44];
-const colors=["#fff0c5","#e3efdc","#f9dfe5","#e6e3fc"];
-function CTA({children="Quero meus livrinhos"}:{children?:string}){
- return <a className="ml-cta" href="#pacote-basico">{children}<ArrowRight size={18}/></a>
+const themes:Preview[] = [{"title":"Feliz Natal","category":"Natal","src":"/images/natal/tema-01.webp"},{"title":"Natal divertido","category":"Natal","src":"/images/natal/tema-02.webp"},{"title":"Renas do Natal","category":"Natal","src":"/images/natal/tema-03.webp"},{"title":"Papai Noel e amigos","category":"Natal","src":"/images/natal/tema-04.webp"},{"title":"Árvore e boneco de neve","category":"Natal","src":"/images/natal/tema-05.webp"},{"title":"Papai Noel clássico","category":"Natal","src":"/images/natal/tema-06.webp"},{"title":"Mickey e Minnie de Natal","category":"Natal","src":"/images/natal/tema-07.webp"},{"title":"Árvore e enfeites","category":"Natal","src":"/images/natal/tema-08.webp"},{"title":"Papai Noel para colorir","category":"Natal","src":"/images/natal/tema-09.webp"},{"title":"Natal na neve","category":"Natal","src":"/images/natal/tema-10.webp"},{"title":"Natal Kawaii","category":"Natal","src":"/images/natal/tema-11.webp"},{"title":"Natal Fofo","category":"Natal","src":"/images/natal/tema-12.webp"},{"title":"Among Us de Natal","category":"Natal","src":"/images/natal/tema-13.webp"},{"title":"Sinos e enfeites de Natal","category":"Natal","src":"/images/natal/tema-14.webp"},{"title":"Cartões de Natal","category":"Natal","src":"/images/natal/tema-15.webp"},{"title":"Barbie","category":"Princesas","src":"/images/natal/tema-16.webp"},{"title":"Moana","category":"Princesas","src":"/images/natal/tema-17.webp"},{"title":"Frozen","category":"Princesas","src":"/images/natal/tema-18.webp"},{"title":"Pequena Sereia","category":"Princesas","src":"/images/natal/tema-19.webp"},{"title":"Branca de Neve","category":"Princesas","src":"/images/natal/tema-20.webp"},{"title":"Pocahontas","category":"Princesas","src":"/images/natal/tema-21.webp"},{"title":"Valente","category":"Princesas","src":"/images/natal/tema-22.webp"},{"title":"A Bela e a Fera","category":"Princesas","src":"/images/natal/tema-23.webp"},{"title":"Enrolados","category":"Princesas","src":"/images/natal/tema-24.webp"},{"title":"Aladdin","category":"Princesas","src":"/images/natal/tema-25.webp"},{"title":"Batman","category":"Heróis","src":"/images/natal/tema-26.webp"},{"title":"Ben 10","category":"Heróis","src":"/images/natal/tema-27.webp"},{"title":"Homem-Aranha","category":"Heróis","src":"/images/natal/tema-28.webp"},{"title":"Dragon Ball","category":"Heróis","src":"/images/natal/tema-29.webp"},{"title":"Homem de Ferro","category":"Heróis","src":"/images/natal/tema-30.webp"},{"title":"Jovens Titãs","category":"Heróis","src":"/images/natal/tema-31.webp"},{"title":"Bob Esponja","category":"Desenhos e personagens","src":"/images/natal/tema-32.webp"},{"title":"Bluey","category":"Desenhos e personagens","src":"/images/natal/tema-33.webp"},{"title":"Carros","category":"Desenhos e personagens","src":"/images/natal/tema-34.webp"},{"title":"Masha e o Urso","category":"Desenhos e personagens","src":"/images/natal/tema-35.webp"},{"title":"Coraline","category":"Desenhos e personagens","src":"/images/natal/tema-36.webp"},{"title":"Meninas Poderosas","category":"Desenhos e personagens","src":"/images/natal/tema-37.webp"},{"title":"Rei Leão","category":"Desenhos e personagens","src":"/images/natal/tema-38.webp"},{"title":"Detona Ralph","category":"Desenhos e personagens","src":"/images/natal/tema-39.webp"},{"title":"Hello Kitty","category":"Desenhos e personagens","src":"/images/natal/tema-40.webp"},{"title":"Divertida Mente","category":"Desenhos e personagens","src":"/images/natal/tema-41.webp"},{"title":"Peppa Pig","category":"Desenhos e personagens","src":"/images/natal/tema-42.webp"},{"title":"Kuromi","category":"Desenhos e personagens","src":"/images/natal/tema-43.webp"},{"title":"Minecraft","category":"Jogos","src":"/images/natal/tema-44.webp"},{"title":"Super Mario","category":"Jogos","src":"/images/natal/tema-45.webp"},{"title":"Minecraft — construção","category":"Jogos","src":"/images/natal/tema-46.webp"}];
+const theme=(id:number)=>themes[id-1];
+const featured=[6,12,3,10,18,28,33,16];
+function PreviewImage({item,eager=false}:{item:Preview;eager?:boolean}){
+  return <img src={item.src} alt={"Prévia: "+item.title} width={540} height={385} loading={eager?"eager":"lazy"} decoding="async"/>;
 }
-function Sample({item,eager=false}:{item:Preview;eager?:boolean}){
- return <img src={item.src} alt={"Prévia do tema "+item.title} width={540} height={385} loading={eager?"eager":"lazy"} decoding="async"/>
+function BuyLink({children}:{children:string}){
+  return <a className="dm-cta" href="#pacote-basico">{children}<ArrowRight size={19} aria-hidden="true"/></a>;
 }
 function Gallery(){
- const [expanded,setExpanded]=useState(false);
- const [selected,setSelected]=useState<Preview|null>(null);
- const dialog=useRef<HTMLDialogElement>(null);
- useEffect(()=>{const d=dialog.current;if(selected&&d&&!d.open)d.showModal();else if(!selected&&d?.open)d.close()},[selected]);
- const items=expanded?themes:featured.map(byId);
- return <section className="ml-wrap ml-section" id="temas">
- <div className="ml-heading"><h2>Natal, personagens e muita diversão!</h2><p>Veja alguns dos temas reais dos livrinhos.</p></div>
- <div className="ml-gallery">{items.map((item,i)=><button type="button" key={item.src} className="ml-theme" style={{background:colors[i%4]}} onClick={()=>setSelected(item)}><Sample item={item}/><strong>{item.title}</strong></button>)}</div>
- <div className="ml-center"><button className="ml-more" type="button" aria-expanded={expanded} onClick={()=>setExpanded(x=>!x)}>{expanded?"Mostrar menos":"Ver mais temas"} {expanded?"−":"+"}</button></div>
- <div className="ml-natal-note"><TreePine size={22}/><span><strong>Especial de Natal incluído nos dois kits.</strong> E os outros temas continuam úteis durante o ano inteiro.</span></div>
- <dialog ref={dialog} className="ml-dialog" aria-label={selected?.title||"Prévia"} onClose={()=>setSelected(null)} onClick={e=>{if(e.target===e.currentTarget)setSelected(null)}}>{selected&&<><div className="ml-dialog-head"><strong>{selected.title}</strong><button type="button" onClick={()=>setSelected(null)} aria-label="Fechar"><X size={22}/></button></div><Sample item={selected}/><p>Prévia reduzida do PDF.</p></>}</dialog>
- </section>
+  const [expanded,setExpanded]=useState(false);
+  const [selected,setSelected]=useState<Preview|null>(null);
+  const dialog=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{const d=dialog.current;if(selected&&d&&!d.open)d.showModal();else if(!selected&&d?.open)d.close()},[selected]);
+  return <section className="dm-shell dm-section" id="temas">
+    <div className="dm-heading"><h2>Escolha o tema que eles mais amam</h2><p>Natal, princesas, heróis e muitos outros personagens.</p></div>
+    <div className="dm-gallery">{(expanded?themes:featured.map(theme)).map(item=><button className="dm-sample" type="button" key={item.src} onClick={()=>setSelected(item)}><PreviewImage item={item}/><span>{item.title}</span></button>)}</div>
+    <button className="dm-more" type="button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?"Mostrar menos":"Ver todos os exemplos"}<ChevronDown size={17} style={{transform:expanded?"rotate(180deg)":undefined}}/></button>
+    <dialog ref={dialog} className="dm-dialog" aria-label={selected?.title||"Prévia do livrinho"} onClose={()=>setSelected(null)} onClick={e=>{if(e.target===e.currentTarget)setSelected(null)}}>{selected&&<><div className="dm-dialog-head"><strong>{selected.title}</strong><button type="button" onClick={()=>setSelected(null)} aria-label="Fechar"><X size={22}/></button></div><PreviewImage item={selected}/><small>Prévia reduzida do material.</small></>}</dialog>
+  </section>
 }
 function Plans(){
- const plans=[
- {name:"Kit Básico",price:"12,90",amount:"+600 temas",url:checkout.basic,items:["Mini livrinhos em PDF","Mais de 600 temas","Coleção especial de Natal"]},
- {name:"Kit Completo",price:"17,90",amount:"+800 temas",url:checkout.full,items:["Tudo do Kit Básico","Mais de 800 temas no total","+20 jogos bíblicos","+150 artes pixel","Videoaula de montagem","Canva editável","Atualizações semanais","Acesso vitalício"]}
- ];
- return <section className="ml-offer" id="pacote-basico"><div id="oferta"/><div className="ml-wrap ml-section"><div className="ml-heading"><h2>Escolha seu pacote</h2><p>Pagamento único, sem mensalidade.</p></div><div className="ml-plans">{plans.map((p,i)=><article className={"ml-plan "+(i?"ml-complete":"")} key={p.name}>{i===1&&<div className="ml-best"><Star size={15} fill="currentColor"/> MAIS COMPLETO · APENAS R$ 5 A MAIS</div>}<h3>{p.name}</h3><div className="ml-amount">{p.amount}</div><div className="ml-plan-pics">{(i?[12,18,26]:[6,33,16]).map(n=><Sample key={n} item={byId(n)}/>)}</div><div className="ml-price"><small>R$</small> {p.price}</div><span className="ml-payment">Pagamento único</span><ul>{p.items.map(x=><li key={x}><Check size={17}/>{x}</li>)}</ul>{p.url?<a className="ml-cta" href={p.url}>Quero o {p.name}<ArrowRight size={18}/></a>:<button className="ml-cta" disabled>Checkout em configuração</button>}<div className="ml-secure"><Lock size={12}/> Produto digital · Garantia de 7 dias</div></article>)}</div><div className="ml-guarantee"><ShieldCheck size={31}/><div><strong>7 dias de garantia</strong><p>Direito de arrependimento nas compras online.</p></div></div></div></section>
+  const plans=[
+    {name:"Kit Básico",amount:"+600 temas",price:"12,90",features:["Mini livrinhos em PDF","Coleção especial de Natal","Impressão em folha A4"],url:checkout.basic},
+    {name:"Kit Completo",amount:"+800 temas",price:"17,90",features:["Tudo do Kit Básico","+200 temas adicionais","+20 jogos bíblicos","+150 artes pixel","Videoaula de montagem","Canva editável","Atualizações semanais","Acesso vitalício"],url:checkout.full}
+  ];
+  return <section className="dm-offer" id="pacote-basico"><div id="oferta"/><div className="dm-shell dm-section"><div className="dm-heading"><h2>Escolha o seu kit</h2><p>Um pagamento. Muitas possibilidades de diversão.</p></div><div className="dm-plans">{plans.map((p,i)=><article className={"dm-plan"+(i?" dm-premium":"")} key={p.name}><div className="dm-plan-top">{i===1?<span className="dm-plan-tag"><Gift size={14}/> Mais completo por R$ 5 a mais</span>:<span className="dm-plan-tag dm-simple">Essencial</span>}<h3>{p.name}</h3><p className="dm-amount">{p.amount}</p></div><div className="dm-plan-price"><small>R$</small> {p.price}</div><span className="dm-payment">Pagamento único</span><ul>{p.features.map(x=><li key={x}><Check size={17}/><span>{x}</span></li>)}</ul>{p.url?<a className="dm-cta" href={p.url}>Quero o {p.name}<ArrowRight size={18}/></a>:<button className="dm-cta" disabled>Checkout em configuração</button>}</article>)}</div><div className="dm-guarantee"><ShieldCheck size={25}/><span><strong>7 dias de garantia.</strong> Produto digital, sem envio físico.</span></div></div></section>
 }
 function Landing(){
- return <div className="ml"><style>{css}</style>
- <div className="ml-top"><TreePine size={15}/> ESPECIAL DE NATAL · COLEÇÃO PARA COLORIR <TreePine size={15}/></div>
- <header className="ml-wrap ml-header"><a href="#inicio" className="ml-logo"><BookOpen size={23}/> <span>mini <b>livrinhos</b></span></a><a href="#pacote-basico" className="ml-nav">Ver pacotes <ArrowRight size={14}/></a></header>
- <main id="inicio">
- <section className="ml-hero"><div className="ml-wrap ml-hero-grid">
- <div className="ml-copy"><span className="ml-tag"><Gift size={15}/> A lembrancinha perfeita para o Natal</span><h1>Transforme uma folha A4 em um <em>mini livrinho de Natal!</em></h1><p>Imprima, dobre e deixe as crianças se divertirem colorindo. São mais de 800 temas no kit completo, com personagens e coleção natalina.</p><div className="ml-from">A partir de <strong>R$ 12,90</strong></div><CTA>Quero meus mini livrinhos</CTA><div className="ml-trust"><ShieldCheck size={15}/> 7 dias de garantia · Material digital</div></div>
- <div className="ml-hero-art"><div className="ml-art-label"><Star size={16} fill="#f7c443"/> Mini livrinhos para imprimir</div><div className="ml-hero-stack"><div className="ml-paper ml-back"><Sample item={byId(12)} eager/></div><div className="ml-paper ml-right"><Sample item={byId(18)} eager/></div><div className="ml-paper ml-front"><Sample item={byId(6)} eager/></div></div><div className="ml-art-caption"><TreePine size={17}/> Especial de Natal + outros temas</div><small>Prévias reais dos PDFs</small></div>
- </div></section>
- <section className="ml-wrap ml-quick" id="como-funciona"><div><Printer/><span><strong>Imprima</strong><small>Uma folha A4</small></span></div><ArrowRight className="ml-step-arrow"/><div><Scissors/><span><strong>Dobre e recorte</strong><small>Com ajuda de um adulto</small></span></div><ArrowRight className="ml-step-arrow"/><div><Palette/><span><strong>Pronto!</strong><small>É só colorir</small></span></div></section>
- <Gallery/>
- <Plans/>
- <section className="ml-wrap ml-faq"><h2>Dúvidas frequentes</h2>{[["O material é físico?","Não. São arquivos digitais em PDF para imprimir."],["Os dois kits incluem Natal?","Sim, além dos demais temas para usar durante o ano."],["Como recebo o acesso?","O acesso será digital. A plataforma de pagamento e a entrega ainda precisam ser configuradas."]].map(([q,a])=><details key={q}><summary>{q}<span>+</span></summary><p>{a}</p></details>)}</section>
- </main><footer className="ml-footer"><div className="ml-wrap">Mini Livrinhos para Colorir · Produto digital</div></footer><a className="ml-mobile" href="#pacote-basico">Ver kits a partir de R$ 12,90 <ArrowRight size={18}/></a></div>
+  return <div className="dm"><style>{css}</style>
+    <div className="dm-strip"><TreePine size={15}/> COLEÇÃO ESPECIAL DE NATAL <TreePine size={15}/></div>
+    <header className="dm-shell dm-header"><a className="dm-brand" href="#inicio" aria-label="Dobrinhas Mágicas"><span className="dm-mark" aria-hidden="true"><svg viewBox="0 0 42 42" fill="none"><rect x="1" y="1" width="40" height="40" rx="13" fill="#F5CC65"/><path d="M9 12Q15 10 21 15Q27 10 33 12V30Q27 28 21 32Q15 28 9 30Z" fill="#FFFCF2" stroke="#234D3D" strokeWidth="2.2" strokeLinejoin="round"/><path d="M21 15V32" stroke="#234D3D" strokeWidth="2.2"/><path d="M13 19l4 1m8 0 4-1m-16 6 4 1m8 0 4-1" stroke="#C2424C" strokeWidth="1.7" strokeLinecap="round"/></svg></span><span>Dobrinhas <b>Mágicas</b></span></a><a className="dm-header-link" href="#pacote-basico">Ver kits <ArrowRight size={15}/></a></header>
+    <main id="inicio">
+      <section className="dm-hero"><div className="dm-shell dm-hero-inner"><div className="dm-copy"><span className="dm-kicker"><Gift size={16}/> LEMBRANCINHAS CRIATIVAS E ECONÔMICAS</span><h1>Transforme uma folha de papel em uma <em>lembrancinha de Natal!</em></h1><p>Mini livrinhos para imprimir, dobrar e colorir. Mais de 800 temas no Kit Completo, incluindo uma coleção natalina para encantar as crianças.</p><div className="dm-price-intro">A partir de <strong>R$ 12,90</strong></div><BuyLink>Quero minhas Dobrinhas</BuyLink><div className="dm-trust"><ShieldCheck size={16}/> Material digital · 7 dias de garantia</div></div>
+      <div className="dm-showcase"><div className="dm-showcase-top"><span><TreePine size={17}/> Especial de Natal</span><span>PRÉVIAS REAIS</span></div><div className="dm-main-sheet"><PreviewImage item={theme(6)} eager/></div><div className="dm-mini-sheets">{[12,18,33].map(n=><div key={n}><PreviewImage item={theme(n)} eager/></div>)}</div><div className="dm-showcase-foot">Uma folha A4, um mundo de cores.</div></div></div></section>
+      <section className="dm-shell dm-steps" aria-label="Como funciona">{[{icon:Printer,title:"Imprima",desc:"Uma folha A4"},{icon:Scissors,title:"Dobre e recorte",desc:"Com um adulto"},{icon:Palette,title:"Hora de colorir",desc:"Diversão sem telas"}].map(({icon:Icon,title,desc})=><div className="dm-step" key={title}><span className="dm-step-icon"><Icon size={23}/></span><span><strong>{title}</strong><small>{desc}</small></span></div>)}</section>
+      <Gallery/>
+      <Plans/>
+      <section className="dm-shell dm-faq"><h2>Ficou alguma dúvida?</h2>{[["É um produto físico?","Não, são arquivos digitais para imprimir em casa ou em uma gráfica."],["Posso usar depois do Natal?","Sim. Os dois kits incluem temas para diferentes ocasiões."],["Como recebo o material?","A entrega será digital. O checkout e o acesso ainda precisam ser configurados."]].map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={16}/></summary><p>{a}</p></details>)}</section>
+    </main><footer className="dm-footer"><div className="dm-shell">Dobrinhas Mágicas · Produto digital</div></footer>
+  </div>;
 }
 const css=`
-.ml{--ink:#244838;--green:#207746;--red:#c1394a;--muted:#53685e;background:#fffaf2;color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;line-height:1.5;overflow:hidden}.ml *{box-sizing:border-box}.ml a{color:inherit;text-decoration:none}.ml h1,.ml h2,.ml h3,.ml p{margin:0}.ml h1,.ml h2,.ml h3{font-weight:900;letter-spacing:-.045em;line-height:1.12}.ml h1{font-size:clamp(36px,4.8vw,64px);margin:15px 0}.ml h1 em{color:var(--red);font-style:normal}.ml h2{font-size:clamp(26px,3.1vw,39px)}.ml p{color:var(--muted);margin-top:9px}.ml-wrap{max-width:1050px;margin:auto;padding-inline:24px}.ml-top{background:#286044;color:#fff9e6;display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;font-weight:850;padding:9px 10px;text-align:center}.ml-header{display:flex;justify-content:space-between;align-items:center;padding-block:14px}.ml-logo{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:900;letter-spacing:-.04em}.ml-logo b{color:var(--red)}.ml-logo svg{color:var(--green)}.ml-nav{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800}.ml-hero{background:linear-gradient(115deg,#fff0d9,#ffebe8 57%,#e4efda);padding:40px 0}.ml-hero-grid{display:grid;grid-template-columns:1.06fr 1fr;gap:28px;align-items:center}.ml-tag{display:inline-flex;align-items:center;gap:7px;background:#ffe39c;color:#79531c;border-radius:999px;padding:7px 11px;font-weight:800;font-size:11px}.ml-copy p{font-size:17px;max-width:485px}.ml-from{margin:20px 0 10px;font-size:14px;color:var(--green)}.ml-from strong{font-size:25px;font-weight:900;letter-spacing:-.035em}.ml-cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;border:0;background:var(--green);color:white!important;border-radius:12px;padding:15px 21px;font-size:15px;font-weight:900;box-shadow:0 4px 0 #145832;cursor:pointer}.ml-cta:hover{background:#19683b}.ml-cta:disabled{opacity:.65;cursor:not-allowed}.ml-trust{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);margin-top:13px}.ml-hero-art{background:#dcebd2;border:3px solid #fff;border-radius:26px;position:relative;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:14px}.ml-art-label,.ml-art-caption{display:flex;align-items:center;gap:7px;font-weight:900;font-size:13px;z-index:2}.ml-art-label{position:absolute;top:15px;left:15px}.ml-hero-stack{position:relative;width:100%;height:255px}.ml-paper{position:absolute;background:white;border:4px solid white;border-radius:7px;width:64%;box-shadow:0 6px 12px #26483830}.ml-paper img{display:block;width:100%;height:auto;border-radius:3px}.ml-back{top:24px;left:3%;transform:rotate(-10deg)}.ml-right{top:24px;right:2%;transform:rotate(11deg)}.ml-front{top:66px;left:13%;width:74%;transform:rotate(-2deg);z-index:2}.ml-art-caption{font-size:12px}.ml-hero-art>small{font-size:10px;margin-top:3px;color:var(--muted)}.ml-quick{display:flex;align-items:center;justify-content:center;gap:22px;padding-block:19px;border-bottom:1px solid #e9e0d1}.ml-quick>div{display:flex;align-items:center;gap:8px}.ml-quick>div>svg{width:32px;height:32px;background:#e2eddb;color:var(--green);padding:6px;border-radius:9px}.ml-quick strong,.ml-quick small{display:block}.ml-quick strong{font-size:13px}.ml-quick small{color:var(--muted);font-size:10px}.ml-step-arrow{width:15px;color:#8d9a83}.ml-section{padding-block:36px}.ml-heading{text-align:center;max-width:700px;margin:0 auto 20px}.ml-heading p{font-size:14px}.ml-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.ml-theme{border:2px solid white;border-radius:13px;padding:7px;color:var(--ink);cursor:pointer;min-width:0;text-align:center}.ml-theme img{width:100%;height:auto;display:block;border-radius:6px;background:white}.ml-theme strong{display:block;font-size:12px;padding:7px 1px 2px}.ml-center{text-align:center;margin:14px 0}.ml-more{background:none;border:1px solid #91b39a;border-radius:999px;padding:8px 15px;font-size:12px;font-weight:800;color:var(--green);cursor:pointer}.ml-natal-note{display:flex;align-items:center;justify-content:center;gap:9px;background:#f1edda;border-radius:11px;padding:11px 15px;margin-top:18px;font-size:13px}.ml-natal-note svg{flex-shrink:0;color:var(--green)}.ml-dialog{width:min(720px,92vw);max-height:88vh;overflow:auto;border:0;border-radius:15px;padding:15px;background:#fffaf2;margin:auto;color:var(--ink)}.ml-dialog::backdrop{background:#142b22bb}.ml-dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.ml-dialog-head button{display:grid;place-items:center;border:0;background:#e3eddb;border-radius:50%;width:35px;height:35px;cursor:pointer}.ml-dialog img{width:100%;height:auto;max-height:68vh;object-fit:contain}.ml-dialog p{text-align:center;font-size:11px}.ml-offer{background:#286044;color:#fffaf2;scroll-margin-top:12px}.ml-offer .ml-heading p{color:#e4efde}.ml-plans{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px;margin:auto;align-items:stretch}.ml-plan{display:flex;flex-direction:column;align-items:flex-start;position:relative;background:#fffdf8;color:var(--ink);border:3px solid white;border-radius:20px;padding:19px}.ml-complete{border-color:#fbd46d}.ml-best{width:100%;display:flex;justify-content:center;align-items:center;gap:5px;font-size:10px;font-weight:900;background:#ffe49b;color:#77571f;border-radius:8px;padding:7px;margin-bottom:9px}.ml-plan h3{font-size:23px}.ml-amount{font-size:14px;font-weight:800;margin-top:3px;color:var(--green)}.ml-plan-pics{display:flex;gap:4px;width:100%;padding:7px;background:#e4eedc;border-radius:10px;margin-top:10px}.ml-complete .ml-plan-pics{background:#fff0c5}.ml-plan-pics img{width:calc((100% - 8px)/3);height:auto;object-fit:contain;border-radius:4px;background:#fff}.ml-price{font-size:46px;font-weight:900;letter-spacing:-.06em;color:var(--green);line-height:1.15;margin-top:12px}.ml-price small{font-size:20px;letter-spacing:0}.ml-payment{font-size:11px;color:var(--muted)}.ml-plan ul{padding:0;margin:13px 0 17px;list-style:none;flex:1;width:100%}.ml-plan li{display:flex;align-items:flex-start;gap:7px;font-size:13px;padding:5px 0;border-bottom:1px solid #eeece3}.ml-plan li svg{flex-shrink:0;color:var(--green)}.ml-plan .ml-cta{width:100%;font-size:13px;padding:13px 10px}.ml-secure{font-size:10px;display:flex;align-items:center;gap:4px;color:var(--muted);margin-top:11px}.ml-guarantee{display:flex;align-items:center;justify-content:center;gap:10px;max-width:440px;margin:22px auto 0;font-size:13px}.ml-guarantee svg{color:#ffdd83;flex-shrink:0}.ml-guarantee p{color:#e4efde;font-size:12px;margin:3px 0 0}.ml-faq{max-width:760px;padding-block:28px}.ml-faq h2{font-size:23px;text-align:center;margin-bottom:15px}.ml-faq details{border-bottom:1px solid #e9e1d3;padding:12px 2px}.ml-faq summary{cursor:pointer;font-weight:800;display:flex;justify-content:space-between;font-size:14px;list-style:none}.ml-faq summary::-webkit-details-marker{display:none}.ml-faq p{font-size:13px}.ml-footer{padding:16px 0;background:#e7efde;text-align:center;color:var(--muted);font-size:11px}.ml-mobile{display:none}.ml :focus-visible{outline:3px solid #bc8138;outline-offset:2px}
-@media(max-width:740px){.ml-wrap{padding-inline:17px}.ml-header{padding-block:11px}.ml-logo{font-size:17px}.ml-hero{padding:22px 0 24px}.ml-hero-grid{grid-template-columns:1fr;gap:19px}.ml-copy{text-align:center}.ml h1{font-size:clamp(32px,8.7vw,44px);margin:12px 0}.ml-copy p{font-size:15px;margin-inline:auto}.ml-from{margin:14px 0 8px}.ml-copy .ml-cta{width:100%}.ml-trust{justify-content:center}.ml-hero-art{min-height:265px;max-width:440px;width:100%;margin:auto;border-radius:19px;padding:10px}.ml-hero-stack{height:203px;max-width:350px}.ml-art-label{font-size:10px;top:10px;left:10px}.ml-front{top:48px}.ml-back,.ml-right{top:19px}.ml-art-caption{font-size:11px}.ml-quick{gap:5px;padding-block:13px}.ml-quick>div{flex:1;flex-direction:column;text-align:center;gap:3px}.ml-quick>div>svg{width:26px;height:26px;padding:5px}.ml-quick strong{font-size:11px}.ml-quick small{font-size:9px}.ml-step-arrow{width:12px;flex-shrink:0}.ml-section{padding-block:27px}.ml-heading{margin-bottom:15px}.ml-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ml-theme{padding:5px;border-radius:11px}.ml-theme strong{font-size:11px;padding-top:5px}.ml-natal-note{font-size:12px;padding:9px}.ml-plans{grid-template-columns:1fr;gap:12px;max-width:420px}.ml-plan{padding:16px}.ml-plan-pics{max-width:100%;padding:5px}.ml-price{font-size:43px}.ml-footer{padding-bottom:73px}.ml-mobile{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:100;align-items:center;justify-content:space-between;gap:8px;background:var(--green);color:#fff!important;font-size:13px;font-weight:850;padding:14px 17px calc(14px + env(safe-area-inset-bottom))}}
-@media(prefers-reduced-motion:reduce){.ml *{animation:none!important;transition:none!important}}
+.dm{--dm-ink:#234d3d;--dm-muted:#51675c;--dm-green:#1d7447;--dm-red:#ba3748;--dm-paper:#fffaf1;background:var(--dm-paper);color:var(--dm-ink);font-family:"Trebuchet MS",system-ui,sans-serif;line-height:1.5;min-height:100vh;isolation:isolate}
+.dm,.dm *{box-sizing:border-box}.dm img{max-width:100%;height:auto;display:block}.dm h1,.dm h2,.dm h3,.dm p,.dm ul{margin:0}.dm h1,.dm h2,.dm h3{font-weight:900;line-height:1.13;letter-spacing:-.035em}.dm a{text-decoration:none;color:inherit}.dm button{font:inherit}.dm :focus-visible{outline:3px solid #b38032;outline-offset:3px}.dm-shell{width:min(1060px,100%);padding-inline:24px;margin-inline:auto}.dm-strip{display:flex;align-items:center;justify-content:center;gap:9px;background:#244f3c;color:#fff8e6;text-align:center;font-size:11px;font-weight:800;letter-spacing:.09em;padding:9px 12px}.dm-header{min-height:65px;display:flex;justify-content:space-between;align-items:center;gap:14px}.dm-brand{display:flex;align-items:center;gap:9px;font-size:21px;line-height:1.12;font-weight:900;letter-spacing:-.045em}.dm-brand b{color:var(--dm-red)}.dm-mark{width:39px;height:39px;flex:none}.dm-mark svg{width:100%;height:100%}.dm-header-link{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;font-weight:800}.dm-hero{background:#f9eddf;border-block:1px solid #f0e1d0;padding:42px 0}.dm-hero-inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:36px}.dm-copy,.dm-showcase{min-width:0}.dm-kicker{display:inline-flex;align-items:center;gap:6px;color:var(--dm-red);font-size:10px;font-weight:900;letter-spacing:.065em}.dm-copy h1{font-size:clamp(34px,4.4vw,59px);margin:14px 0 13px;text-wrap:balance}.dm-copy h1 em{font-style:normal;color:var(--dm-red)}.dm-copy p{font-size:17px;line-height:1.6;color:var(--dm-muted);max-width:480px}.dm-price-intro{margin:19px 0 10px;font-size:14px;color:var(--dm-green)}.dm-price-intro strong{font-size:25px;font-weight:900}.dm-cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--dm-green);color:white!important;border:0;border-radius:10px;padding:15px 22px;font-size:15px;font-weight:900;min-height:50px;cursor:pointer;box-shadow:0 3px 0 #145532;transition:background .15s}.dm-cta:hover{background:#155b36}.dm-cta:disabled{cursor:not-allowed;opacity:.65;box-shadow:none}.dm-trust{display:flex;align-items:center;gap:6px;margin-top:12px;color:var(--dm-muted);font-size:11px}.dm-showcase{background:#fffdf6;border:1px solid #e5daca;border-radius:20px;padding:15px;box-shadow:0 7px 22px #614d3610}.dm-showcase-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px}.dm-showcase-top span:first-child{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:900}.dm-showcase-top span:last-child{font-size:9px;letter-spacing:.07em;color:var(--dm-muted);font-weight:800}.dm-main-sheet{padding:9px;background:#e1ebd8;border-radius:12px}.dm-main-sheet img{width:100%;aspect-ratio:540/385;object-fit:contain;background:white;border-radius:6px}.dm-mini-sheets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}.dm-mini-sheets>div{min-width:0;padding:5px;background:#f2e3da;border-radius:8px}.dm-mini-sheets>div:nth-child(2){background:#e2e3f5}.dm-mini-sheets>div:nth-child(3){background:#f7e8bc}.dm-mini-sheets img{width:100%;aspect-ratio:540/385;object-fit:contain;background:white;border-radius:4px}.dm-showcase-foot{text-align:center;color:var(--dm-muted);font-weight:700;font-size:11px;margin-top:9px}.dm-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-block:18px;border-bottom:1px solid #e9e0d0}.dm-step{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}.dm-step-icon{width:39px;height:39px;flex:none;display:grid;place-items:center;background:#e4edda;border-radius:10px;color:var(--dm-green)}.dm-step:nth-child(2) .dm-step-icon{background:#f5e6b8;color:#865c24}.dm-step:nth-child(3) .dm-step-icon{background:#f8e0e1;color:var(--dm-red)}.dm-step strong,.dm-step small{display:block}.dm-step strong{font-size:14px;font-weight:900}.dm-step small{font-size:11px;color:var(--dm-muted)}.dm-section{padding-block:36px}.dm-heading{text-align:center;margin:0 auto 21px;max-width:660px}.dm-heading h2{font-size:clamp(25px,3vw,36px)}.dm-heading p{font-size:14px;color:var(--dm-muted);margin-top:8px}.dm-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.dm-sample{min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid #e9e0d0;background:#fffdf7;border-radius:12px;padding:8px;cursor:pointer;color:var(--dm-ink)}.dm-sample img{width:100%;aspect-ratio:540/385;object-fit:contain;background:#fff;border-radius:6px}.dm-sample span{font-size:12px;font-weight:800;text-align:center;overflow-wrap:anywhere}.dm-sample:hover{border-color:#83a98c}.dm-more{display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;color:var(--dm-green);border:1px solid #a3b8a4;padding:9px 15px;border-radius:9px;margin:17px auto 0;cursor:pointer;font-size:12px!important;font-weight:800!important}.dm-dialog{box-sizing:border-box;width:min(700px,calc(100% - 32px));max-height:90vh;margin:auto;padding:16px;background:#fffdf6;color:var(--dm-ink);border:0;border-radius:17px;overflow:auto}.dm-dialog::backdrop{background:#1c362bc9}.dm-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.dm-dialog-head button{border:0;border-radius:9px;background:#e4edda;display:grid;place-items:center;width:36px;height:36px;cursor:pointer;color:var(--dm-green)}.dm-dialog img{width:100%;max-height:70vh;object-fit:contain}.dm-dialog small{display:block;text-align:center;margin-top:9px;color:var(--dm-muted)}.dm-offer{background:#e7efdf;border-block:1px solid #dbe5d1;scroll-margin-top:8px}.dm-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:760px;margin:auto;align-items:stretch}.dm-plan{min-width:0;display:flex;flex-direction:column;align-items:flex-start;background:#fffdf7;border:1px solid #d7e0d1;border-radius:18px;padding:22px}.dm-premium{border:2px solid #c6a44c}.dm-plan-top{width:100%}.dm-plan-tag{display:flex;align-items:center;gap:5px;background:#f8e6ad;border-radius:6px;padding:7px 9px;font-size:11px;font-weight:900;color:#765722;min-height:32px;margin-bottom:13px}.dm-simple{background:#f1eee5;color:#687264}.dm-plan h3{font-size:25px}.dm-amount{font-size:15px;font-weight:900;color:var(--dm-green);margin-top:4px!important}.dm-plan-price{font-size:48px;font-weight:900;letter-spacing:-.06em;line-height:1.12;margin-top:13px;color:var(--dm-green)}.dm-plan-price small{font-size:19px;letter-spacing:0}.dm-payment{font-size:12px;color:var(--dm-muted)}.dm-plan ul{list-style:none;padding:0;margin:17px 0 20px;flex:1;width:100%}.dm-plan li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #efede5;font-size:13px}.dm-plan li svg{flex:none;color:var(--dm-green);margin-top:2px}.dm-plan .dm-cta{width:100%;font-size:14px;padding-inline:10px}.dm-guarantee{display:flex;justify-content:center;align-items:center;gap:8px;font-size:12px;margin:21px auto 0;text-align:left;max-width:560px;color:var(--dm-muted)}.dm-guarantee svg{color:var(--dm-green);flex:none}.dm-faq{max-width:720px;padding-block:27px}.dm-faq h2{text-align:center;font-size:23px;margin-bottom:13px}.dm-faq details{border-bottom:1px solid #e8dfd1;padding:11px 2px}.dm-faq summary{display:flex;align-items:center;justify-content:space-between;gap:7px;list-style:none;cursor:pointer;font-size:14px;font-weight:800}.dm-faq summary::-webkit-details-marker{display:none}.dm-faq details[open] summary svg{transform:rotate(180deg)}.dm-faq p{font-size:13px;margin-top:9px;color:var(--dm-muted)}.dm-footer{text-align:center;padding:16px 0;color:var(--dm-muted);font-size:11px;border-top:1px solid #e8dfd1}
+@media(max-width:760px){.dm-shell{padding-inline:17px}.dm-header{min-height:56px}.dm-brand{font-size:17px;gap:6px}.dm-mark{width:34px;height:34px}.dm-header-link{font-size:11px}.dm-hero{padding:24px 0}.dm-hero-inner{grid-template-columns:minmax(0,1fr);gap:21px}.dm-copy{text-align:center}.dm-kicker{font-size:9px}.dm-copy h1{font-size:clamp(31px,8.4vw,44px);margin:12px auto;max-width:530px}.dm-copy p{font-size:15px;margin-inline:auto}.dm-price-intro{margin:13px 0 8px}.dm-copy .dm-cta{width:min(100%,440px)}.dm-trust{justify-content:center}.dm-showcase{width:min(100%,440px);margin:auto;padding:10px;border-radius:15px}.dm-showcase-top span:first-child{font-size:11px}.dm-showcase-top span:last-child{font-size:8px}.dm-main-sheet{padding:6px}.dm-steps{gap:5px;padding-block:13px}.dm-step{flex-direction:column;text-align:center;gap:5px}.dm-step-icon{width:34px;height:34px}.dm-step-icon svg{width:19px;height:19px}.dm-step strong{font-size:11px}.dm-step small{font-size:10px}.dm-section{padding-block:27px}.dm-heading{margin-bottom:17px}.dm-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dm-sample{padding:6px;gap:5px}.dm-sample span{font-size:11px}.dm-plans{grid-template-columns:minmax(0,1fr);max-width:440px;gap:12px}.dm-plan{padding:17px}.dm-plan-price{font-size:44px}.dm-faq{padding-block:24px}}
+@media(max-width:350px){.dm-shell{padding-inline:12px}.dm-brand{font-size:15px}.dm-header-link{font-size:10px}.dm-copy h1{font-size:30px}.dm-strip{letter-spacing:0}.dm-step small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.dm *{transition:none!important;animation:none!important}}
 `;
