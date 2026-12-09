@@ -11,7 +11,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import refrigeristaCss from "../refrigerista.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -79,17 +78,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Enfermagem para Concursos | 120 mapas mentais + 4 bônus" },
+      { title: "Dobrinhas Mágicas | Especial de Natal" },
       {
         name: "description",
         content:
-          "120 mapas mentais em 16 módulos e 4 bônus de memorização, pegadinhas, casos clínicos e questões. Kit digital por R$ 14,90.",
+          "Mini livrinhos para imprimir, dobrar e colorir. Lembrancinhas de Natal e diversão durante o ano inteiro.",
       },
-      { property: "og:title", content: "Enfermagem para Concursos" },
+      { property: "og:title", content: "Dobrinhas Mágicas | Especial de Natal" },
       {
         property: "og:description",
         content:
-          "120 mapas mentais ilustrados e 4 bônus em PDF para revisar Técnico de Enfermagem.",
+          "Uma folha A4 se transforma em um mini livrinho para colorir.",
       },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "pt_BR" },
@@ -99,8 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "stylesheet", href: refrigeristaCss },
-      { rel: "icon", href: "/enfermagem.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/dobrinhas.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,
