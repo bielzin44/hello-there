@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Download, Gift, Heart, Lock, Printer, Scissors, ShieldCheck, Sparkles, Star, TreePine, ImagePlus, Pencil, PartyPopper, CalendarDays, BookOpen, PlayCircle, X } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Gift, Heart, Lock, Printer, ShieldCheck, Sparkles, Star, TreePine, ImagePlus, Pencil, PartyPopper, CalendarDays, PlayCircle, X } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({meta:[{title:"Natal em Personagens | Transforme fotos em lembranças natalinas"},{name:"description",content:"Personalize personagens de Natal no Canva e crie lembranças, decorações e momentos em família."}]}),
@@ -34,10 +34,11 @@ const baseItems=["Meninas e meninos elfos","Papai Noel e Mamãe Noel","Duendes, 
 const realPreview=(n:number)=>"/images/natal/tema-"+String(n).padStart(2,"0")+".webp";
 function CTA({children="Quero conhecer os kits"}:{children?:string}){return <a className="nc-btn" href="#oferta">{children}<ArrowRight size={20}/></a>;}
 function Costume({item,photo}:{item:Character;photo?:string}){
+ const faceId=useId();
  const k=item.kind, elf=k.startsWith("elf"), santa=k==="santa"||k==="mrs", snow=k==="snow", deer=k==="reindeer", soldier=k==="soldier", green=elf||k==="gnome", dress=k==="elf-girl"||k==="mrs";
  const suit=green?"#258353":deer?"#bd8753":snow?"#e4f3fa":"#d94c4c";
  return <svg viewBox="0 0 210 270" className="nc-costume" role="img" aria-label={"Ilustração demonstrativa de "+item.name}>
- <defs><clipPath id={"face-"+k}><circle cx="105" cy="89" r="36"/></clipPath></defs>
+ <defs><clipPath id={faceId}><circle cx="105" cy="89" r="36"/></clipPath></defs>
  <ellipse cx="105" cy="256" rx="69" ry="8" fill="#183b3022"/>
  {deer&&<g fill="none" stroke="#98623b" strokeWidth="9" strokeLinecap="round"><path d="M74 64L49 26m5 10-16-4m23 14 8-14M136 64l25-38m-5 10 16-4m-23 14-8-14"/></g>}
  <path d="M83 205L77 246H98L105 215L112 246H133L127 205" fill={snow?"#d2e7f1":green?"#c63042":"#b43240"} stroke="#fff" strokeWidth="3" strokeLinejoin="round"/>
@@ -48,7 +49,7 @@ function Costume({item,photo}:{item:Character;photo?:string}){
  <path d={dress?"M79 127H131L150 218H60Z":snow?"M81 127Q51 164 67 213Q105 243 143 213Q159 164 129 127Z":"M77 127H133L144 211H66Z"} fill={suit} stroke="#fff" strokeWidth="5" strokeLinejoin="round"/>
  {snow?<g fill="#375a6c"><circle cx="105" cy="163" r="5"/><circle cx="105" cy="182" r="5"/><circle cx="105" cy="201" r="5"/></g>:<><path d="M72 178H138" stroke="#334139" strokeWidth="14"/><rect x="96" y="170" width="18" height="16" rx="2" fill="#ffcf60"/><rect x="101" y="174" width="8" height="8" fill="#334139"/><circle cx="105" cy="153" r="4" fill="#f9d16b"/><path d="M69 208H141" stroke="#fff5e8" strokeWidth="9"/></>}
  <circle cx="105" cy="89" r="42" fill="#fff9e9" stroke={deer?"#ad805a":"#ffffff"} strokeWidth="5"/>
- {photo?<image href={photo} x="69" y="53" width="72" height="72" preserveAspectRatio="xMidYMid slice" clipPath={"url(#face-"+k+")"}/>:<g><circle cx="105" cy="89" r="35" fill="#fff8e8" stroke="#a4b6a6" strokeWidth="1.6" strokeDasharray="4 4"/><circle cx="105" cy="80" r="10" fill="#bdcdbb"/><path d="M86 107q2-16 19-16t19 16" fill="#bdcdbb"/><text x="105" y="119" textAnchor="middle" fontSize="8" fontWeight="800" fill="#586e5d">SUA FOTO</text></g>}
+ {photo?<image href={photo} x="69" y="53" width="72" height="72" preserveAspectRatio="xMidYMid slice" clipPath={"url(#"+faceId+")"}/>:<g><circle cx="105" cy="89" r="35" fill="#fff8e8" stroke="#a4b6a6" strokeWidth="1.6" strokeDasharray="4 4"/><circle cx="105" cy="80" r="10" fill="#bdcdbb"/><path d="M86 107q2-16 19-16t19 16" fill="#bdcdbb"/><text x="105" y="119" textAnchor="middle" fontSize="8" fontWeight="800" fill="#586e5d">SUA FOTO</text></g>}
  {santa?<g><path d="M62 59q6-45 58-40l35 39Z" fill="#d94c4c" stroke="#fff" strokeWidth="4"/><path d="M62 60Q105 49 148 60" stroke="#fff8ed" strokeWidth="12" strokeLinecap="round"/><circle cx="153" cy="54" r="10" fill="#fff8ed"/></g>:green?<g><path d="M62 61Q66 23 99 18L152 32L140 63Z" fill="#258353" stroke="#fff" strokeWidth="4"/><path d="M62 62L76 46L91 63L105 45L119 63L134 46L148 62" fill="#d94c4c" stroke="#fff" strokeWidth="2"/><circle cx="152" cy="32" r="9" fill="#ffce58"/></g>:soldier?<g><rect x="65" y="15" width="80" height="49" rx="8" fill="#294a68" stroke="#fff" strokeWidth="4"/><path d="M68 55h74" stroke="#ffcf60" strokeWidth="9"/><circle cx="105" cy="38" r="8" fill="#ffcf60"/></g>:snow?<g><rect x="76" y="24" width="58" height="33" rx="5" fill="#31576b"/><rect x="62" y="53" width="86" height="11" rx="4" fill="#31576b"/><path d="M78 49h54" stroke="#d94c4c" strokeWidth="7"/><path d="M70 129Q105 145 140 129" stroke="#d94c4c" strokeWidth="12" strokeLinecap="round"/></g>:deer?<g><ellipse cx="64" cy="64" rx="17" ry="11" fill="#bd8753" transform="rotate(28 64 64)"/><ellipse cx="146" cy="64" rx="17" ry="11" fill="#bd8753" transform="rotate(-28 146 64)"/><circle cx="105" cy="125" r="8" fill="#d94c4c"/></g>:null}
  </svg>;
 }
