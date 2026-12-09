@@ -20,11 +20,6 @@ function Sheet({item,eager=false}:{item:Theme;eager?:boolean}){
   // Mostramos a área do desenho, mantendo o conteúdo original e suas marcas.
   return <span className="dm-sheet"><img src={item.src} alt={item.title+" — folha do livrinho"} width={540} height={385} loading={eager?"eager":"lazy"} decoding="async"/></span>;
 }
-function Book({id,className=""}:{id:number;className?:string}){
-  const item=theme(id);
-  // Recorte visual do painel de capa na folha de oito páginas; não altera o arquivo.
-  return <figure className={"dm-book "+className}><div className="dm-book-paper"><svg viewBox="155 186 110 155" role="img" aria-label={"Capa de "+item.title} xmlns="http://www.w3.org/2000/svg"><image href={item.src} x="0" y="0" width="540" height="385"/></svg></div><figcaption>{item.title}</figcaption></figure>;
-}
 function CTA({children="QUERO MEUS LIVRINHOS"}:{children?:string}){
   return <a className="dm-cta" href="#pacote-basico">{children}<ArrowRight size={20} aria-hidden="true"/></a>;
 }
@@ -57,40 +52,41 @@ function HeroDemo(){
         <img className="dm-hero-animation" src={mediaBase+(paused?"demonstracao-estatica.webp":"demonstracao.webp")} width={640} height={479} alt="Demonstração ilustrativa: folha impressa, dobra, recorte e mini livrinhos para colorir." loading="eager" fetchPriority="high" decoding="async" onError={()=>setFailed(true)}/>
       </picture>}
     </div>
-    <div className="dm-demo-controls"><span><Gift size={15}/> Demonstração ilustrativa</span>{!failed&&<button type="button" className="dm-animation-toggle" aria-pressed={paused} onClick={()=>setPaused(v=>!v)}>{paused?"Reproduzir":"Pausar"}</button>}</div>
+    <div className="dm-demo-controls"><span><Gift size={15}/> Imprima, dobre e divirta-se!</span>{!failed&&<button type="button" className="dm-animation-toggle" aria-pressed={paused} onClick={()=>setPaused(v=>!v)}>{paused?"Reproduzir":"Pausar"}</button>}</div>
   </div>;
 }
 function How(){
   return <section className="dm-how"><div className="dm-shell dm-section">
-    <div className="dm-heading"><span className="dm-eyebrow"><Gift size={15}/> PEQUENOS PRESENTES, GRANDES SORRISOS</span><h2>Imagine a alegria de receber um desses!</h2><p>Para a ceia de Natal, lembrancinhas escolares e festas durante o ano.</p></div>
+    <div className="dm-heading"><h2>Da folha A4 ao livrinho em 3 passos</h2><p>Uma lembrancinha criativa para a ceia, a escola e as festas.</p></div>
     <div className="dm-mockup-grid">
-      <figure className="dm-mockup"><img src={mediaBase+"mockup-colecao.webp"} width={640} height={478} alt="Mockup ilustrativo de mini livrinhos de vários temas com desenhos para colorir." loading="lazy" decoding="async"/><figcaption><strong>Os temas favoritos da criançada</strong><span>Uma surpresa para cada ocasião.</span></figcaption></figure>
-      <figure className="dm-mockup"><img src={mediaBase+"mockup-natal.webp"} width={640} height={478} alt="Mockup ilustrativo de livrinhos natalinos abertos em uma mesa decorada." loading="lazy" decoding="async"/><figcaption><strong>Um Natal mais colorido</strong><span>Monte lembrancinhas cheias de carinho.</span></figcaption></figure>
+      <figure className="dm-mockup"><img src={mediaBase+"mockup-colecao.webp"} width={720} height={539} alt="Livrinhos de Natal e personagens, com páginas abertas para colorir." loading="lazy" decoding="async"/><figcaption><strong>Os temas favoritos da criançada</strong></figcaption></figure>
+      <figure className="dm-mockup"><img src={mediaBase+"mockup-natal.webp"} width={719} height={539} alt="Livrinhos natalinos montados sobre uma mesa decorada." loading="lazy" decoding="async"/><figcaption><strong>Um Natal mais colorido</strong></figcaption></figure>
     </div>
     <div className="dm-quick-steps">{[{icon:Printer,name:"Imprima"},{icon:Scissors,name:"Dobre e recorte"},{icon:Palette,name:"Colorir e brincar"}].map(({icon:Icon,name},i)=><div key={name}><Icon size={21}/><strong>{i+1}. {name}</strong></div>)}</div>
-    <p className="dm-mockup-note">Sugestões ilustrativas de montagem. O produto é digital.</p>
-    <div className="dm-mockup-cta"><CTA>QUERO MEUS LIVRINHOS</CTA></div>
+    <p className="dm-mockup-note">Montagem ilustrativa · produto digital para imprimir.</p>
+    
   </div></section>;
 }
 function Plans(){
   const plans=[
-    {name:"Kit Básico",amount:"+600 temas",price:"12,90",ids:[6,33],features:["Mais de 600 mini livrinhos em PDF","Coleção especial de Natal","Pronto para imprimir e montar"],url:checkout.basic},
-    {name:"Kit Completo",amount:"+800 temas",price:"17,90",ids:[6,16,12],features:["Tudo do Kit Básico","+200 temas exclusivos","+20 jogos bíblicos","+150 artes pixel","Vídeo passo a passo da dobra","Link editável no Canva","Atualizações semanais","Acesso vitalício"],url:checkout.full}
+    {name:"Kit Básico",amount:"+600 temas",price:"12,90",features:["Mais de 600 temas em PDF","Coleção especial de Natal","Imprima sempre que quiser"],url:checkout.basic},
+    {name:"Kit Completo",amount:"+800 temas",price:"17,90",features:["Tudo do Básico +200 temas exclusivos","+20 jogos bíblicos e +150 artes pixel","Videoaula da dobra e Canva editável","Acesso vitalício e atualizações semanais"],url:checkout.full}
   ];
-  return <section className="dm-offer" id="pacote-basico"><div id="oferta"/><div className="dm-shell dm-section"><div className="dm-heading"><span className="dm-eyebrow"><Gift size={15}/> ESPECIAL DE NATAL</span><h2>Escolha seu presente!</h2><p>Pagamento único, sem mensalidades.</p></div><div className="dm-plans">{plans.map((p,i)=><article className={"dm-plan"+(i?" dm-premium":"")} key={p.name}>{i===1&&<div className="dm-best"><Star size={15} fill="currentColor"/> MAIS TEMAS POR APENAS R$ 5 A MAIS</div>}<h3>{p.name}</h3><span className="dm-amount">{p.amount}</span><div className="dm-plan-books">{p.ids.map(n=><Book key={n} id={n}/>)}</div><span className="dm-plan-natal"><TreePine size={15}/> Coleção de Natal incluída</span><div className="dm-plan-price"><small>R$</small> {p.price}</div><span className="dm-payment">Pagamento único</span><ul>{p.features.map(x=><li key={x}><Check size={17}/><span>{x}</span></li>)}</ul>{p.url?<a className="dm-cta" href={p.url}>QUERO O {i?"COMPLETO":"BÁSICO"}<ArrowRight size={18}/></a>:<button className="dm-cta" disabled>Checkout em configuração</button>}<div className="dm-secure"><Lock size={13}/> Produto digital · Garantia de 7 dias</div></article>)}</div><div className="dm-guarantee"><ShieldCheck size={30}/><span><strong>7 dias de garantia</strong><small>Prazo de arrependimento nas compras online.</small></span></div></div></section>;
+  return <section className="dm-offer" id="pacote-basico"><div id="oferta"/><div className="dm-shell dm-section"><div className="dm-heading"><h2>Escolha seu kit</h2><p>Pagamento único · Coleção de Natal nos dois kits</p></div><div className="dm-plans">{plans.map((p,i)=><article className={"dm-plan"+(i?" dm-premium":"")} key={p.name}><div className={"dm-plan-tag"+(i?" dm-best":" dm-essential")}>{i?<><Star size={14} fill="currentColor"/> MAIS TEMAS POR R$ 5 A MAIS</>:<>KIT ESSENCIAL</>}</div><h3>{p.name}</h3><span className="dm-amount">{p.amount}</span><div className="dm-plan-price"><small>R$</small> {p.price}</div><span className="dm-payment">Pagamento único</span><ul>{p.features.map(x=><li key={x}><Check size={17}/><span>{x}</span></li>)}</ul>{p.url?<a className="dm-cta" href={p.url}>QUERO O {i?"COMPLETO":"BÁSICO"}<ArrowRight size={18}/></a>:<button className="dm-cta" disabled>Checkout em configuração</button>}<div className="dm-secure"><Lock size={13}/> Produto digital · Garantia de 7 dias</div></article>)}</div><div className="dm-guarantee"><ShieldCheck size={28}/><span><strong>7 dias de garantia</strong><small>Prazo de arrependimento nas compras online.</small></span></div></div></section>;
 }
 function Landing(){
   return <div className="dm"><style>{css}</style>
   <div className="dm-strip"><TreePine size={15}/> ESPECIAL DE NATAL · LIVRINHOS PARA COLORIR <TreePine size={15}/></div>
   <header className="dm-shell dm-header"><a className="dm-brand" href="#inicio" aria-label="Dobrinhas Mágicas"><span className="dm-mark"><BookOpen size={23}/></span><span>Dobrinhas <b>Mágicas</b></span></a><a className="dm-header-link" href="#pacote-basico">Ver kits <ArrowRight size={15}/></a></header>
   <main id="inicio"><section className="dm-hero"><div className="dm-shell dm-hero-inner">
-  <div className="dm-copy"><span className="dm-hero-tag"><Gift size={15}/> NATAL COM MAIS CORES E MENOS TELAS</span><h1>O presente de Natal que cabe em <em>uma folha A4!</em></h1><p>Mais de <strong>800 temas de mini livrinhos</strong> no Kit Completo. Imprima, dobre e transforme os personagens favoritos das crianças em lembrancinhas cheias de encanto.</p><div className="dm-hero-price">A partir de <strong>R$ 12,90</strong></div><CTA/><div className="dm-trust"><ShieldCheck size={15}/> 7 dias de garantia <span>·</span> Material digital</div></div>
+  <div className="dm-copy"><span className="dm-hero-tag"><Gift size={15}/> NATAL COM MAIS CORES E MENOS TELAS</span><h1>Mini livrinhos de Natal para <em>imprimir e colorir!</em></h1><p>Transforme uma folha A4 em uma lembrancinha que as crianças vão amar. São <strong>+800 temas no Kit Completo</strong>, com a coleção de Natal incluída.</p></div>
   <HeroDemo/>
+  <div className="dm-hero-actions"><div className="dm-hero-price">A partir de <strong>R$ 12,90</strong></div><CTA/><div className="dm-trust"><ShieldCheck size={15}/> 7 dias de garantia <span>·</span> Material digital</div></div>
   </div></section>
   <div className="dm-shell dm-facts"><div><Palette size={22}/><span><strong>+800 temas</strong><small>No Kit Completo</small></span></div><div><Printer size={22}/><span><strong>Folha A4</strong><small>Imprima em casa</small></span></div><div><InfinityIcon size={23}/><span><strong>Imprima de novo</strong><small>Use o ano inteiro</small></span></div></div>
-  <Gallery/><How/><Plans/>
+  <How/><Gallery/><Plans/>
   <section className="dm-shell dm-faq"><h2>Dúvidas frequentes</h2>{[["É um produto físico?","Não. São arquivos digitais para imprimir."],["Os dois kits incluem Natal?","Sim. Os kits também incluem temas para outras ocasiões."],["Como recebo os arquivos?","O acesso será digital. A entrega será disponibilizada quando a plataforma de compra for configurada."]].map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={17}/></summary><p>{a}</p></details>)}</section>
-  </main><footer className="dm-footer"><div className="dm-shell">Dobrinhas Mágicas · Produto digital</div></footer><a className="dm-mobile" href="#pacote-basico">Ver kits a partir de R$ 12,90 <ArrowRight size={18}/></a></div>;
+  </main><footer className="dm-footer"><div className="dm-shell">Dobrinhas Mágicas · Produto digital</div></footer></div>;
 }
 const css=`
 .dm{--red:#b91f3a;--red-dark:#8e1730;--ink:#352827;--muted:#665952;--green:#28583e;--gold:#f5cf76;--cream:#fffaf2;background:var(--cream);color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif;line-height:1.5;min-height:100vh;isolation:isolate}
@@ -128,4 +124,29 @@ const css=`
 .dm-mockup-cta{text-align:center;margin-top:16px}
 @media(max-width:760px){.dm-animated-demo{max-width:460px;border-radius:17px;border-width:2px;padding:4px}.dm-demo-frame{border-radius:12px}.dm-demo-controls{padding:6px 7px 4px;font-size:9px}.dm-mockup-grid{gap:9px}.dm-mockup{border-radius:10px}.dm-mockup figcaption{padding:8px 6px}.dm-mockup figcaption strong{font-size:11px;line-height:1.3}.dm-mockup figcaption span{font-size:10px;line-height:1.35}.dm-quick-steps{gap:5px;margin-top:11px}.dm-quick-steps>div{flex-direction:column;gap:3px;padding:7px 4px;font-size:10px}.dm-quick-steps svg{width:19px;height:19px}}
 @media(prefers-reduced-motion:reduce){.dm-animation-toggle{display:none}}
+
+/* Single reading order: introduction, demo, assembly, catalogue, offer. */
+.dm-hero{padding:32px 0 34px;background:#fff0e7}
+.dm-hero-inner{grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);grid-template-areas:"copy demo" "actions demo";column-gap:36px;row-gap:12px;align-items:center}
+.dm-copy{grid-area:copy;align-self:end}.dm-copy h1{font-size:clamp(34px,4.1vw,52px);margin:12px 0;max-width:550px}.dm-copy p{font-size:16px}
+.dm-hero-actions{grid-area:actions;align-self:start;min-width:0}.dm-hero-price{margin:0 0 8px}
+.dm-animated-demo{grid-area:demo;max-width:560px;box-shadow:none;border:0;padding:0;border-radius:16px;background:#a11931}
+.dm-demo-frame{border-radius:14px 14px 0 0;aspect-ratio:640/479}.dm-demo-frame picture{height:auto;aspect-ratio:640/479}.dm-demo-frame .dm-hero-animation{width:100%;height:auto;aspect-ratio:640/479;object-fit:contain}
+.dm-demo-controls{padding:7px 10px;min-height:32px}
+.dm-facts{padding-block:14px}
+.dm-how{background:#fffaf2;border:0}.dm-how .dm-section{padding-block:29px}.dm-heading{margin-bottom:16px}.dm-heading h2{font-size:clamp(25px,3.2vw,36px)}.dm-heading p{margin-top:6px}
+.dm-mockup-grid{max-width:850px;gap:12px}.dm-mockup{border:1px solid #e8d9cb;border-radius:13px;box-shadow:none;background:#fffdf7}
+.dm-mockup img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
+.dm-mockup figcaption{padding:9px 10px}.dm-mockup figcaption strong{font-size:13px}
+.dm-quick-steps{max-width:850px;margin-top:10px;gap:6px}.dm-quick-steps>div{background:#f9ede1;padding:8px 6px}.dm-mockup-note{font-size:10px}
+#temas{border-top:1px solid #eadbce;padding-block:28px 33px}
+.dm-plans{align-items:start;max-width:770px;gap:15px}.dm-plan{padding:19px;text-align:center;gap:0}.dm-plan-tag{height:30px;display:flex;justify-content:center;align-items:center;gap:6px;width:100%;margin:0 0 11px;font-size:10px;font-weight:900;border-radius:7px}.dm-essential{background:#f3e9df;color:#705c51}
+.dm-plan h3{font-size:25px}.dm-amount{margin-top:5px}.dm-plan-price{margin-top:9px;font-size:47px}.dm-plan ul{flex:none;margin:14px 0 15px}.dm-plan li{font-size:13px;padding:7px 0}.dm-plan .dm-cta{min-height:47px}.dm-plan .dm-secure{margin-top:9px}.dm-premium{box-shadow:0 3px 0 #dca445}
+.dm-offer .dm-section{padding-block:31px}.dm-footer{padding:16px 0}
+@media(max-width:760px){
+ .dm-hero{padding:20px 0 23px}.dm-hero-inner{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "demo" "actions";row-gap:15px}.dm-copy h1{font-size:clamp(30px,8.5vw,42px);margin:10px auto}.dm-copy p{font-size:15px}.dm-animated-demo{max-width:420px;border-radius:12px}.dm-demo-frame{border-radius:12px 12px 0 0}.dm-hero-actions{text-align:center;width:min(100%,420px);margin:auto}.dm-hero-actions .dm-cta{width:100%}.dm-hero-actions .dm-trust{justify-content:center}
+ .dm-facts{padding-block:12px}.dm-how .dm-section{padding-block:24px}.dm-mockup-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dm-mockup img{aspect-ratio:auto;height:auto;object-fit:contain}.dm-mockup figcaption{padding:7px 4px}.dm-mockup figcaption strong{font-size:11px;line-height:1.3}.dm-quick-steps>div{font-size:10px}.dm-mockup-note{line-height:1.3}
+ #temas{padding-block:24px}.dm-offer .dm-section{padding-block:25px}.dm-plans{gap:13px}.dm-plan{padding:16px}.dm-plan-price{font-size:43px}
+}
+@media(max-width:350px){.dm-copy h1{font-size:29px}.dm-plan li{font-size:12px}}
 `;
