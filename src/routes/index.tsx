@@ -21,10 +21,6 @@ const tints = ["#f9e7e8", "#f8efd9", "#e7eedb", "#eee6f8", "#e3edf8"];
 function Sheet({ item, eager = false }: { item: Theme; eager?: boolean }) {
   return <span className="dob-sheet"><img src={item.src} alt={item.title + " — folha de oito páginas"} width={540} height={385} loading={eager ? "eager" : "lazy"} decoding="async" /></span>;
 }
-function Cover({ id }: { id: number }) {
-  const item = byId(id);
-  return <span className="dob-book"><svg viewBox="155 186 110 155" role="img" aria-label={"Capa do livrinho " + item.title}><image href={item.src} width="540" height="385" x="0" y="0" /></svg></span>;
-}
 function BuyLink({ children }: { children: string }) {
   return <a href="#pacote-basico" className="dob-button">{children}<ArrowRight size={19} aria-hidden="true" /></a>;
 }
@@ -112,16 +108,46 @@ function Gallery() {
     </div>
   </section>;
 }
+function ChristmasBar() {
+  const [days,setDays] = useState<number|null>(null);
+  useEffect(()=>{
+    const update=()=>{
+      const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+      const value=(type:string)=>Number(parts.find(p=>p.type===type)?.value);
+      const y=value("year"),m=value("month"),d=value("day");
+      const remaining=Math.round((Date.UTC(y,11,25)-Date.UTC(y,m-1,d))/86400000);
+      setDays(m===12&&remaining>=0?remaining:null);
+    };
+    update();
+    const timer=window.setInterval(update,60000);
+    return ()=>window.clearInterval(timer);
+  },[]);
+  return <div className="dob-top dob-festive-bar"><span className="dob-lights" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i} style={{animationDelay:(i%4)*.45+"s"}}/>)}</span><TreePine size={14}/><span>{days===0?"FELIZ NATAL · DOBRINHAS MÁGICAS":days!==null?("FALTAM "+days+(days===1?" DIA":" DIAS")+" PARA O NATAL"):"ESPECIAL DE NATAL · DOBRINHAS MÁGICAS"}</span><TreePine size={14}/><span className="dob-lights" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i} style={{animationDelay:((i+2)%4)*.45+"s"}}/>)}</span></div>;
+}
+
+function ExtraShowcase() {
+  return <section className="dob-extra-section dob-section" aria-label="Inspiração e bônus dos livrinhos"><div className="dob-wrap dob-extra-grid">
+    <article className="dob-extra-card">
+      <div className="dob-extra-heading"><span className="dob-kicker"><Sparkles size={15}/> Momentos de verdade</span><h2>Menos telas, mais memórias!</h2><p>Uma lembrancinha para colorir na ceia, na escola ou em família.</p></div>
+      <img className="dob-extra-art" src="/images/natal/natal-em-familia.webp" alt="Cena ilustrativa de uma criança colorindo um mini livrinho de Natal, com a folha A4 ao lado" width={850} height={638} loading="lazy" decoding="async"/>
+    </article>
+    <article className="dob-extra-card">
+      <div className="dob-extra-heading"><span className="dob-kicker"><Gift size={15}/> Exclusivo do Completo</span><h2>Ainda mais motivos para brincar!</h2><p>Jogos bíblicos, artes pixel, videoaula, Canva e atualizações.</p></div>
+      <img className="dob-extra-art" src="/images/natal/bonus-natal.webp" alt="Ilustração dos cinco bônus do Kit Completo: 20 jogos bíblicos, 150 artes pixel, vídeo da dobra, Canva editável e atualizações semanais" width={900} height={675} loading="lazy" decoding="async"/>
+    </article>
+  </div><div className="dob-extra-action"><BuyLink>ESCOLHER MEU KIT</BuyLink><small>Imagens ilustrativas · material digital para imprimir.</small></div></section>;
+}
+
 function Plans() {
   const plans = [
-    { name: "Kit Básico", amount: "+600 temas", price: "12,90", ids: [6,33], features: ["Mini livrinhos em PDF", "Coleção de Natal incluída", "Imprima quantas vezes quiser"], url: checkout.basic },
-    { name: "Kit Completo", amount: "+800 temas", price: "17,90", ids: [6,16,18], features: ["Tudo do Básico + 200 temas exclusivos", "+20 jogos bíblicos e +150 artes pixel", "Videoaula da dobra e Canva editável", "Acesso vitalício e atualizações semanais"], url: checkout.full },
+    { name: "Kit Básico", amount: "+600 temas", price: "12,90", image: "/images/natal/kit-basico-natal.webp", features: ["Mini livrinhos em PDF", "Coleção de Natal incluída", "Imprima quantas vezes quiser"], url: checkout.basic },
+    { name: "Kit Completo", amount: "+800 temas", price: "17,90", image: "/images/natal/kit-completo-natal.webp", features: ["Tudo do Básico + 200 temas exclusivos", "+20 jogos bíblicos e +150 artes pixel", "Videoaula da dobra e Canva editável", "Acesso vitalício e atualizações semanais"], url: checkout.full },
   ];
   return <section className="dob-offer dob-section" id="pacote-basico"><span id="oferta"/><div className="dob-wrap">
     <div className="dob-heading"><span className="dob-kicker"><Gift size={15}/> Escolha seu presente</span><h2>Qual kit combina com você?</h2><p>Pagamento único. Coleção de Natal nos dois kits.</p></div>
     <div className="dob-plans">{plans.map((p,i) => <article key={p.name} className={"dob-plan" + (i ? " dob-premium" : "")}>
       <div className="dob-plan-badge">{i ? "MAIS TEMAS POR APENAS R$ 5 A MAIS" : "PARA COMEÇAR A CRIAR"}</div>
-      <div className="dob-plan-intro"><div><h3>{p.name}</h3><strong className="dob-amount">{p.amount}</strong></div><div className="dob-plan-books">{p.ids.map(id => <Cover key={id} id={id}/>)}</div></div>
+      <div className="dob-plan-intro"><h3>{p.name}</h3><strong className="dob-amount">{p.amount}</strong></div><figure className="dob-plan-art"><img src={p.image} alt={"Ilustração do "+p.name+" de mini livrinhos"} width={800} height={600} loading="lazy" decoding="async"/></figure>
       <div className="dob-price"><small>R$</small> {p.price}</div><span className="dob-payment">Pagamento único</span>
       <ul>{p.features.map(f => <li key={f}><Check size={18}/><span>{f}</span></li>)}</ul>
       {p.url ? <a className="dob-button dob-buy" href={p.url}>QUERO O {i ? "COMPLETO" : "BÁSICO"}<ArrowRight size={18}/></a> : <button className="dob-button dob-buy" type="button" disabled>Checkout em configuração</button>}
@@ -132,7 +158,7 @@ function Plans() {
 }
 function Landing() {
   return <div className="dob"><style>{css}</style>
-    <div className="dob-top"><TreePine size={14}/> ESPECIAL DE NATAL · DOBRINHAS MÁGICAS <TreePine size={14}/></div>
+    <ChristmasBar/>
     <header className="dob-wrap dob-header"><a className="dob-brand" href="#inicio"><span className="dob-mark"><BookOpen size={23}/></span><span>Dobrinhas <b>Mágicas</b></span></a><a className="dob-header-cta" href="#pacote-basico">Ver kits <ArrowRight size={15}/></a></header>
     <main id="inicio">
       <section className="dob-hero"><div className="dob-wrap dob-hero-grid">
@@ -142,6 +168,7 @@ function Landing() {
       </div></section>
       <div className="dob-wrap dob-benefits"><div><Printer size={23}/><span><strong>Uma folha A4</strong><small>Imprima em casa</small></span></div><div><Palette size={23}/><span><strong>+800 temas</strong><small>No Kit Completo</small></span></div><div><Gift size={23}/><span><strong>Natal incluído</strong><small>Divirta-se o ano inteiro</small></span></div></div>
       <Gallery/>
+      <ExtraShowcase/>
       <Plans/>
       <section className="dob-wrap dob-faq"><h2>Dúvidas frequentes</h2>{[["O produto é físico?", "Não. São arquivos digitais em PDF para imprimir."],["Os dois kits incluem os temas natalinos?", "Sim. Ambos incluem a coleção de Natal e temas para outras ocasiões."],["Como vou receber o material?", "A entrega será digital. O acesso ainda precisa ser configurado na plataforma de pagamento."]].map(([q,a]) => <details key={q}><summary>{q}<ChevronDown size={17}/></summary><p>{a}</p></details>)}</section>
     </main><footer className="dob-footer">Dobrinhas Mágicas · Produto digital</footer>
@@ -180,4 +207,29 @@ const css = `
 .dob-loop-foot{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;color:var(--muted);font-size:11px;text-align:center;margin-top:10px}
 .dob-loop-pause{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:10px!important;padding:4px}
 @media(max-width:760px){.dob-loop-strip{gap:9px;padding-right:9px}.dob-loop-card{width:clamp(145px,44vw,205px)}.dob-loop-foot{font-size:10px;margin-top:6px}.dob-moving-gallery .dob-heading{margin-bottom:13px}}
+
+/* Final Christmas accents and price-independent product art. */
+.dob-festive-bar{position:relative;overflow:hidden;min-height:32px}
+.dob-festive-bar>svg{flex:none}
+.dob-lights{display:flex;align-items:center;gap:9px;pointer-events:none;flex:none;margin:0 10px}
+.dob-lights i{display:block;width:5px;height:6px;border-radius:50%;background:#ffdc87;box-shadow:0 0 6px #ffe3a1;animation:dob-twinkle 2.8s ease-in-out infinite alternate}
+.dob-lights i:nth-child(3n){background:#f6a0a1;box-shadow:0 0 5px #ffd6cf}
+.dob-lights i:nth-child(3n+1){background:#a3e0b4;box-shadow:0 0 5px #b9f3cc}
+@keyframes dob-twinkle{from{opacity:.55}to{opacity:1}}
+.dob-extra-section{background:#fff0e3;border-block:1px solid #f0ddd1;padding-block:32px}
+.dob-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.dob-extra-card{min-width:0;text-align:center}
+.dob-extra-heading{margin-bottom:13px;min-height:94px}
+.dob-extra-heading h2{font-size:clamp(23px,2.7vw,32px);color:var(--deep);text-wrap:balance}
+.dob-extra-heading p{font-size:13px;line-height:1.45;color:var(--muted);margin-top:7px}
+.dob-extra-art{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;border:2px solid #fffdf7;border-radius:15px;box-shadow:0 5px 16px #78402c1a;background:#fff7ea}
+.dob-extra-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:20px 16px 0;text-align:center}
+.dob-extra-action small{color:var(--muted);font-size:10px}
+.dob-plan-intro{display:flex;min-height:0;justify-content:space-between;gap:6px;align-items:center;margin-bottom:12px}
+.dob-plan-intro .dob-amount{white-space:nowrap;font-size:13px;margin:0}
+.dob-plan-art{width:100%;margin:0!important}
+.dob-plan-art img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;border-radius:10px;background:#fff2e1}
+.dob-plan .dob-price{margin-top:15px}
+@media(max-width:760px){.dob-lights{gap:5px;margin:0 2px}.dob-lights i{width:4px;height:5px}.dob-lights i:nth-child(n+4){display:none}.dob-extra-section{padding-block:25px}.dob-extra-grid{grid-template-columns:minmax(0,1fr);gap:24px;max-width:550px}.dob-extra-heading{min-height:0;margin-bottom:11px}.dob-extra-heading h2{font-size:25px}.dob-extra-heading p{font-size:13px}.dob-extra-art{border-radius:12px}.dob-extra-action{padding-top:18px}.dob-extra-action .dob-button{width:min(100%,440px)}.dob-plan-intro .dob-amount{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.dob-lights i{animation:none!important}}
 `;
