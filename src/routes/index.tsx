@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, BookOpen, Check, ChevronDown, Gift, Lock, Palette, Pause, Play, Printer, Scissors, ShieldCheck, Sparkles, TreePine, X } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ChevronDown, Gift, Lock, Palette, Printer, Scissors, ShieldCheck, Sparkles, TreePine, X } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ title: "Dobrinhas Mágicas | Mini livrinhos para colorir" }, { name: "description", content: "Uma folha A4 vira um mini livrinho. Conheça a coleção Dobrinhas Mágicas com temas natalinos e para o ano inteiro." }] }),
@@ -34,31 +34,17 @@ const demoSteps = [
   { title: "É só colorir!", text: "Uma lembrancinha pronta para alegrar o Natal.", icon: Palette },
 ];
 function Demo() {
-  const [step, setStep] = useState(2);
-  const [playing, setPlaying] = useState(true);
   const [photoFailed, setPhotoFailed] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (media.matches) setPlaying(false);
-    const changed = (e: MediaQueryListEvent) => { if (e.matches) setPlaying(false); };
-    media.addEventListener("change", changed);
-    return () => media.removeEventListener("change", changed);
-  }, []);
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setInterval(() => setStep(s => (s + 1) % demoSteps.length), 3600);
-    return () => window.clearInterval(timer);
-  }, [playing]);
-  return <div className="dob-demo" aria-label="Demonstração de montagem dos livrinhos">
-    <div className="dob-demo-top"><span><Sparkles size={16} /> De uma folha a um livrinho</span><button className="dob-play" type="button" onClick={() => setPlaying(v => !v)} aria-label={playing ? "Pausar demonstração" : "Reproduzir demonstração"}>{playing ? <Pause size={15} /> : <Play size={15} />}{playing ? "Pausar" : "Reproduzir"}</button></div>
+  return <div className="dob-demo dob-auto-demo" aria-label="Demonstração automática de montagem dos livrinhos">
+    <div className="dob-demo-top"><span><Sparkles size={16}/> De uma folha a um livrinho</span></div>
     <div className="dob-demo-stage" aria-live="off">
-      <div className={"dob-scene dob-scene-" + step} key={step}>
-        {step === 0 ? <div className="dob-paper"><Sheet item={byId(6)} eager /><span className="dob-a4">A4</span></div> : step === 1 ? <div className="dob-fold-visual"><div className="dob-fold-paper"><Sheet item={byId(6)} eager /><div className="dob-fold-flap"/><span className="dob-fold-line"/></div><span className="dob-scissors"><Scissors size={30} /></span></div> : !photoFailed ? <img className="dob-result-photo" src="/images/natal/mockup-natal.webp" alt="Sugestão ilustrativa de livrinhos de Natal montados, com lápis de cor" width={719} height={539} loading="eager" decoding="async" onError={() => setPhotoFailed(true)}/> : <div className="dob-result-books"><Cover id={12}/><Cover id={6}/><Cover id={11}/></div>}
-      </div>
-      <span className="dob-scene-label">{step === 2 ? "Sugestão de montagem" : "1 folha = 1 livrinho"}</span>
+      {demoSteps.map((_,step) => <div className={"dob-scene dob-scene-" + step} key={step} aria-hidden="true">
+        {step === 0 ? <div className="dob-paper"><Sheet item={byId(6)} eager/><span className="dob-a4">A4</span></div> : step === 1 ? <div className="dob-fold-visual"><div className="dob-fold-paper"><Sheet item={byId(6)} eager/><div className="dob-fold-flap"/><span className="dob-fold-line"/></div><span className="dob-scissors"><Scissors size={30}/></span></div> : !photoFailed ? <img className="dob-result-photo" src="/images/natal/mockup-natal.webp" alt="Livrinhos natalinos montados" width={719} height={539} loading="eager" decoding="async" onError={() => setPhotoFailed(true)}/> : <div className="dob-result-books"><Cover id={12}/><Cover id={6}/><Cover id={11}/></div>}
+        <span className="dob-scene-label">{step === 2 ? "Sugestão de montagem" : "1 folha = 1 livrinho"}</span>
+      </div>)}
     </div>
-    <div className="dob-demo-caption"><strong>{demoSteps[step].text}</strong><span>{step + 1}/3</span></div>
-    <div className="dob-step-buttons" role="group" aria-label="Etapas da demonstração">{demoSteps.map(({title,icon:Icon},i) => <button type="button" key={title} aria-pressed={step===i} onClick={() => { setStep(i); setPlaying(false); }}><Icon size={19}/><span>{title}</span></button>)}</div>
+    <div className="dob-demo-caption dob-auto-captions" aria-hidden="true">{demoSteps.map((item,i) => <div className={"dob-auto-caption dob-auto-caption-"+i} key={item.title}><strong>{item.text}</strong><span>{i+1}/3</span></div>)}</div>
+    <div className="dob-auto-steps" aria-label="Imprima, dobre e recorte, e comece a colorir">{demoSteps.map(({title,icon:Icon},i) => <div key={title} className={"dob-auto-step dob-auto-step-"+i}><Icon size={19}/><span>{title}</span></div>)}</div>
   </div>;
 }
 
@@ -126,4 +112,22 @@ const css = `
 @media(max-width:760px){.dob-wrap{padding-inline:16px}.dob-top{font-size:9px;letter-spacing:.04em}.dob-header{min-height:56px}.dob-brand{font-size:18px;gap:6px}.dob-mark{width:34px;height:34px}.dob-header-cta{font-size:11px}.dob-hero{padding:24px 0 27px}.dob-hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "demo" "actions";gap:17px}.dob-hero-copy{text-align:center}.dob-hero-kicker{font-size:9px}.dob-hero h1{font-size:clamp(33px,9vw,47px);margin:12px auto;max-width:540px}.dob-hero-copy p{font-size:15px;line-height:1.5;margin:auto}.dob-demo{width:min(100%,440px);margin:auto;padding:7px;border-radius:17px;border-width:2px}.dob-demo-top{padding:1px 2px 7px}.dob-demo-top>span{font-size:10px}.dob-play{font-size:9px!important}.dob-demo-stage{border-radius:10px}.dob-scene{padding:22px 16px 28px}.dob-scene-2{padding:0}.dob-demo-caption{font-size:11px;padding:7px 2px}.dob-step-buttons button{padding:7px 3px;gap:3px;font-size:9px!important}.dob-step-buttons button svg{width:14px;height:14px}.dob-hero-actions{text-align:center;width:min(100%,440px);margin:auto}.dob-hero-actions .dob-button{width:100%}.dob-from{margin-bottom:7px}.dob-trust{justify-content:center;margin-top:10px}.dob-benefits{padding-block:13px;gap:5px}.dob-benefits>div{flex-direction:column;gap:4px;text-align:center}.dob-benefits>div>svg{width:20px;height:20px}.dob-benefits strong{font-size:11px}.dob-benefits small{font-size:9px}.dob-section{padding-block:30px}.dob-heading{margin-bottom:17px}.dob-heading p{font-size:13px}.dob-tabs{gap:5px;margin-bottom:12px}.dob-tabs button{font-size:10px;padding:6px 9px}.dob-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dob-theme{padding:6px;border-radius:11px}.dob-theme-title{font-size:11px;padding-top:6px}.dob-theme-title>span{width:19px;height:19px}.dob-plans{grid-template-columns:minmax(0,1fr);max-width:440px;gap:13px}.dob-plan{padding:16px}.dob-price{font-size:43px}.dob-faq{padding-block:25px}}
 @media(max-width:350px){.dob-wrap{padding-inline:12px}.dob-brand{font-size:16px}.dob-hero h1{font-size:30px}.dob-demo-top>span{font-size:9px}.dob-step-buttons button{font-size:8px!important}.dob-step-buttons button svg{width:12px;height:12px}.dob-plan h3{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.dob *{animation:none!important;transition:none!important}}
+
+/* Autoplay runs from the first paint: no hydration, click, or video playback permission required. */
+.dob-auto-demo .dob-scene{opacity:0;visibility:hidden;animation:dob-autoplay 9s linear infinite;transform:none}
+.dob-auto-demo .dob-scene-0{animation-delay:0s}
+.dob-auto-demo .dob-scene-1{animation-delay:-6s}
+.dob-auto-demo .dob-scene-2{animation-delay:-3s}
+@keyframes dob-autoplay{0%,32.99%{opacity:1;visibility:visible}33%,100%{opacity:0;visibility:hidden}}
+.dob-auto-captions{display:grid;min-height:38px}
+.dob-auto-caption{grid-area:1/1;display:flex;justify-content:space-between;align-items:center;gap:8px;opacity:0;visibility:hidden;animation:dob-autoplay 9s linear infinite}
+.dob-auto-caption-1{animation-delay:-6s}.dob-auto-caption-2{animation-delay:-3s}
+.dob-auto-caption>span{color:var(--muted);font-size:11px;flex:none}
+.dob-auto-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.dob-auto-step{display:flex;justify-content:center;align-items:center;gap:5px;min-width:0;padding:8px 5px;border-radius:8px;border:1px solid #f0dfd2;background:#f8eee5;color:#76564e;font-size:10px;font-weight:800;text-align:center;line-height:1.25;animation:dob-highlight 9s linear infinite}
+.dob-auto-step svg{flex:none;width:17px;height:17px}.dob-auto-step-1{animation-delay:-6s}.dob-auto-step-2{animation-delay:-3s}
+@keyframes dob-highlight{0%,32.99%{background:var(--red);border-color:var(--red);color:#fff}33%,100%{background:#f8eee5;border-color:#f0dfd2;color:#76564e}}
+@media(max-width:760px){.dob-auto-step{padding:7px 3px;gap:3px;font-size:9px}.dob-auto-step svg{width:14px;height:14px}}
+@media(max-width:350px){.dob-auto-step{font-size:8px}.dob-auto-step svg{width:12px;height:12px}}
+@media(prefers-reduced-motion:reduce){.dob-auto-demo .dob-scene-2,.dob-auto-caption-2{opacity:1;visibility:visible}.dob-auto-step-2{background:var(--red);border-color:var(--red);color:#fff}}
 `;
