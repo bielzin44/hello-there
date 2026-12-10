@@ -192,22 +192,125 @@ function Plans() {
     <div className="dob-guarantee"><ShieldCheck size={32}/><div><strong>7 dias de garantia</strong><p>Você pode solicitar o reembolso dentro de 7 dias após a compra.</p></div></div>
   </div></section>;
 }
+function WaysToUse() {
+  const uses=[
+    {title:"Lembrancinhas de Natal",text:"Um mimo para as crianças na ceia e nas confraternizações.",icon:Gift,id:6},
+    {title:"Atividades escolares",text:"Uma atividade criativa para a turma e as férias.",icon:BookOpen,id:12},
+    {title:"Diversão em família",text:"Tempo juntos, com lápis de cor e muita imaginação.",icon:Palette,id:33},
+    {title:"Presentes criativos",text:"Monte pequenos livrinhos personalizados para presentear.",icon:Sparkles,id:15},
+  ];
+  return <section className="dob-section dob-uses"><div className="dob-wrap">
+    <div className="dob-heading"><span className="dob-kicker"><Gift size={15}/> Pequenos presentes, grandes sorrisos</span><h2>Muito mais que livrinhos para colorir</h2><p>Quatro ideias para aproveitar a coleção.</p></div>
+    <div className="dob-uses-grid">{uses.map(({title,text,icon:Icon,id},i)=><article className="dob-use-card" key={title} style={{background:tints[i]}}>
+      <div className="dob-use-art"><Sheet item={byId(id)}/><span className="dob-use-icon"><Icon size={19}/></span></div>
+      <h3>{title}</h3><p>{text}</p>
+    </article>)}</div>
+  </div></section>;
+}
+function KitComparison() {
+  const rows=[
+    ["Temas para colorir","+600","+800"],
+    ["Coleção especial de Natal",true,true],
+    ["Impressão ilimitada",true,true],
+    ["20 jogos bíblicos",false,true],
+    ["150 artes pixel",false,true],
+    ["Videoaula da dobra",false,true],
+    ["Canva editável",false,true],
+    ["Atualizações semanais",false,true],
+  ] as const;
+  const cell=(v:string|boolean)=>typeof v==="string"?v:v?<Check size={17} aria-label="Incluído"/>:<span aria-label="Não incluído">—</span>;
+  return <section className="dob-section dob-compare" aria-labelledby="dob-compare-title"><div className="dob-wrap">
+    <div className="dob-heading"><span className="dob-kicker"><Sparkles size={15}/> Compare os kits</span><h2 id="dob-compare-title">Mais diversão por apenas R$ 5 a mais</h2><p>Confira a diferença entre as duas opções.</p></div>
+    <div className="dob-compare-panel"><table><thead><tr><th scope="col">Você recebe</th><th scope="col">Básico</th><th scope="col">Completo</th></tr></thead><tbody>{rows.map(([name,basic,full])=><tr key={name}><th scope="row">{name}</th><td>{cell(basic)}</td><td>{cell(full)}</td></tr>)}</tbody><tfoot><tr><th scope="row">Pagamento único</th><td>R$ 12,90</td><td>R$ 17,90</td></tr></tfoot></table></div>
+    <div className="dob-compare-action"><BuyLink>ESCOLHER MEU KIT</BuyLink></div>
+  </div></section>;
+}
+function FestiveDivider() {
+  return <div className="dob-festive-divider" aria-hidden="true"><span/><TreePine size={18}/><Sparkles size={15}/><Gift size={20}/><Sparkles size={15}/><TreePine size={18}/><span/></div>;
+}
+function SnowAccents() {
+  return <div className="dob-snow" aria-hidden="true">{Array.from({length:16},(_,i)=><i key={i} style={{left:((i*29+7)%100)+"%",animationDelay:-(i%8)*1.35+"s",animationDuration:(8+i%5)+"s",fontSize:(i%3===0?13:8)+"px"}}>{i%3===0?"❄":"✦"}</i>)}</div>;
+}
+function MobileKitBar() {
+  const [visible,setVisible]=useState(false);
+  useEffect(()=>{
+    const update=()=>{
+      const offer=document.getElementById("pacote-basico");
+      const hero=document.querySelector(".dob-hero");
+      if(!offer||!hero)return;
+      const bounds=offer.getBoundingClientRect();
+      const inOffer=bounds.top<window.innerHeight&&bounds.bottom>0;
+      const pastHero=hero.getBoundingClientRect().bottom<window.innerHeight*.65;
+      setVisible(pastHero&&!inOffer);
+    };
+    update();window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);
+    return ()=>{window.removeEventListener("scroll",update);window.removeEventListener("resize",update);};
+  },[]);
+  return visible?<aside className="dob-mobile-buy"><div><span>Especial de Natal</span><strong>A partir de R$ 12,90</strong></div><BuyLink>QUERO MEU KIT</BuyLink></aside>:null;
+}
+function ScrollPolish() {
+  useEffect(()=>{
+    if(typeof IntersectionObserver==="undefined"||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const observer=new IntersectionObserver(entries=>{
+      for(const e of entries)if(e.isIntersecting){
+        observer.unobserve(e.target);
+        if(typeof e.target.animate==="function")e.target.animate([{opacity:.78,transform:"translateY(9px)"},{opacity:1,transform:"translateY(0)"}],{duration:430,easing:"ease-out"});
+      }
+    },{threshold:.12});
+    document.querySelectorAll(".dob-uses .dob-use-card,.dob-extra-card,.dob-plan,.dob-compare-panel,.dob-guarantee,.dob-faq").forEach(el=>observer.observe(el));
+    return ()=>observer.disconnect();
+  },[]);
+  return null;
+}
+// Only display real, approved, anonymous purchase events from a verified public feed.
+// The empty feed keeps notifications invisible until real purchase data is connected.
+type PurchaseNotice={id:string;kit:"basic"|"full";confirmedAt:string};
+function RealPurchaseNotice() {
+  const [notice,setNotice]=useState<PurchaseNotice|null>(null);
+  useEffect(()=>{
+    let active=true,loading=false;
+    let hide=0,shown=new Set<string>();
+    const check=async()=>{
+      if(loading||document.hidden)return;
+      loading=true;
+      try{
+        const res=await fetch("/images/natal/compras-confirmadas.json",{cache:"no-store"});
+        if(!res.ok)return;
+        const data=await res.json();
+        if(!active||!Array.isArray(data.purchases))return;
+        const now=Date.now();
+        const item=data.purchases.find((x:PurchaseNotice)=>x&&typeof x.id==="string"&&!shown.has(x.id)&&(x.kit==="basic"||x.kit==="full")&&typeof x.confirmedAt==="string"&&Number.isFinite(Date.parse(x.confirmedAt))&&now-Date.parse(x.confirmedAt)>=0&&now-Date.parse(x.confirmedAt)<86400000);
+        if(!item)return;
+        shown.add(item.id);setNotice(item);window.clearTimeout(hide);hide=window.setTimeout(()=>{if(active)setNotice(null);},6000);
+      }catch{}finally{loading=false;}
+    };
+    const first=window.setTimeout(check,12000),timer=window.setInterval(check,45000);
+    return ()=>{active=false;window.clearTimeout(first);window.clearInterval(timer);window.clearTimeout(hide);};
+  },[]);
+  if(!notice)return null;
+  return <div className="dob-real-notice" role="status"><span className="dob-real-icon"><Check size={20}/></span><div><strong>Compra confirmada</strong><p>Kit {notice.kit==="full"?"Completo":"Básico"} · nas últimas 24 horas</p></div><button type="button" onClick={()=>setNotice(null)} aria-label="Fechar notificação"><X size={17}/></button></div>;
+}
+
 function Landing() {
   return <div className="dob"><style>{css}</style>
     <ChristmasBar/>
     <header className="dob-wrap dob-header"><a className="dob-brand" href="#inicio"><span className="dob-mark"><BookOpen size={23}/></span><span>Dobrinhas <b>Mágicas</b></span></a><a className="dob-header-cta" href="#pacote-basico">Ver kits <ArrowRight size={15}/></a></header>
     <main id="inicio">
-      <section className="dob-hero"><div className="dob-wrap dob-hero-grid">
+      <section className="dob-hero"><SnowAccents/><div className="dob-wrap dob-hero-grid">
         <div className="dob-hero-copy"><span className="dob-hero-kicker"><Gift size={16}/> NATAL COM MAIS CORES E MENOS TELAS</span><h1>Mini livrinhos para <em>colorir e presentear!</em></h1><p>Uma folha A4 se transforma em uma lembrancinha que as crianças vão amar. Conheça os <strong>+800 temas do Kit Completo</strong>, incluindo a coleção especial de Natal.</p></div>
         <Demo/>
         <div className="dob-hero-actions"><div className="dob-from">A partir de <strong>R$ 12,90</strong></div><BuyLink>QUERO MEUS LIVRINHOS</BuyLink><div className="dob-trust"><ShieldCheck size={16}/> 7 dias de garantia <span>·</span> Produto digital</div></div>
       </div></section>
       <div className="dob-wrap dob-benefits"><div><Printer size={23}/><span><strong>Uma folha A4</strong><small>Imprima em casa</small></span></div><div><Palette size={23}/><span><strong>+800 temas</strong><small>No Kit Completo</small></span></div><div><Gift size={23}/><span><strong>Natal incluído</strong><small>Divirta-se o ano inteiro</small></span></div></div>
       <Gallery/>
+      <FestiveDivider/>
+      <WaysToUse/>
       <ExtraShowcase/>
+      <FestiveDivider/>
       <Plans/>
+      <KitComparison/>
       <section className="dob-wrap dob-faq"><h2>Dúvidas frequentes</h2>{[["O produto é físico?", "Não. São arquivos digitais em PDF para imprimir."],["Os dois kits incluem os temas natalinos?", "Sim. Ambos incluem a coleção de Natal e temas para outras ocasiões."],["Como vou receber o material?", "A entrega será digital. O acesso ainda precisa ser configurado na plataforma de pagamento."]].map(([q,a]) => <details key={q}><summary>{q}<ChevronDown size={17}/></summary><p>{a}</p></details>)}</section>
-    </main><footer className="dob-footer">Dobrinhas Mágicas · Produto digital</footer>
+    </main><footer className="dob-footer">Dobrinhas Mágicas · Produto digital</footer><MobileKitBar/><ScrollPolish/><RealPurchaseNotice/>
   </div>;
 }
 
@@ -317,4 +420,57 @@ const css = `
 .dob-guarantee{max-width:620px;background:#fffdf9;border:1px solid #e9d9c9;border-radius:14px;padding:15px 18px;margin-top:22px;justify-content:center}
 .dob-guarantee strong{font-size:14px}
 @media(max-width:760px){.dob-offer{padding-block:28px}.dob-plans{max-width:440px;gap:17px}.dob-plan{padding:12px}.dob-plan.dob-premium{padding:11px}.dob-plan h3{font-size:25px}.dob-plan .dob-plan-badge{font-size:10px}.dob-plan .dob-price{font-size:43px}.dob-plan-purchase{padding:11px}.dob-guarantee{padding:12px;max-width:440px}}
+
+/* Light, seasonal finishing details. */
+.dob-hero{position:relative;isolation:isolate;overflow:hidden}
+.dob-hero-grid{position:relative;z-index:1}
+.dob-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;color:#fff1cb}
+.dob-snow i{position:absolute;top:-20px;font-style:normal;opacity:.3;animation:dob-snow-fall 10s linear infinite}
+@keyframes dob-snow-fall{0%{transform:translate(0,-15px)}100%{transform:translate(30px,650px)}}
+.dob-festive-divider{display:flex;align-items:center;justify-content:center;gap:9px;padding:6px 24px;color:#a8273b;max-width:680px;margin:auto}
+.dob-festive-divider span{height:1px;flex:1;background:linear-gradient(90deg,transparent,#e2b958)}
+.dob-festive-divider span:last-child{transform:rotate(180deg)}
+.dob-festive-divider svg:nth-of-type(2),.dob-festive-divider svg:nth-of-type(4){color:#ca9533;animation:dob-twinkle 2.5s alternate infinite}
+.dob-uses{padding-block:26px 32px}
+.dob-uses-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dob-use-card{border:1px solid #e8dacf;border-radius:14px;padding:9px;min-width:0;box-shadow:0 3px 12px #562d2510;text-align:center}
+.dob-use-art{position:relative;border-radius:8px;overflow:hidden;background:#fff}
+.dob-use-icon{position:absolute;bottom:5px;right:5px;background:#9c2238;color:#fff7e4;border:1px solid #fff;border-radius:50%;display:grid;place-items:center;width:30px;height:30px}
+.dob-use-card h3{font-size:16px;line-height:1.18;color:var(--deep);margin:11px 0 5px}
+.dob-use-card p{color:var(--muted);font-size:12px;line-height:1.45;margin-bottom:4px}
+.dob-compare{padding-block:30px 32px}
+.dob-compare-panel{border:1px solid #e7d5c7;background:#fffdf8;border-radius:14px;overflow:hidden;max-width:720px;margin:auto;box-shadow:0 5px 18px #7229240c}
+.dob-compare-panel table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.dob-compare-panel th,.dob-compare-panel td{padding:10px 8px;border-bottom:1px solid #f0e5db;text-align:center;vertical-align:middle}
+.dob-compare-panel th:first-child{width:52%;text-align:left;padding-left:15px}
+.dob-compare-panel th{font-weight:650}
+.dob-compare-panel thead{background:#f4e7dc;color:var(--deep)}
+.dob-compare-panel thead th:last-child{background:var(--red);color:#fff}
+.dob-compare-panel tbody td:last-child,.dob-compare-panel tfoot td:last-child{background:#fff1d3}
+.dob-compare-panel td svg{color:var(--green);display:inline-block;vertical-align:middle}
+.dob-compare-panel td span{color:#a58b81}
+.dob-compare-panel tfoot{font-weight:850;color:var(--deep);background:#f9eee4}
+.dob-compare-panel tfoot td,.dob-compare-panel tfoot th{border:0}
+.dob-compare-action{display:flex;justify-content:center;margin-top:16px}
+.dob-premium .dob-plan-badge{position:relative;overflow:hidden}
+.dob-premium .dob-plan-badge::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 38%,#ffe7ae60 50%,transparent 62%);transform:translateX(-120%);animation:dob-gold-shine 5s ease-in-out infinite}
+@keyframes dob-gold-shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.dob-hero-actions .dob-button,.dob-compare-action .dob-button{animation:dob-button-glow 3s ease-in-out infinite}
+@keyframes dob-button-glow{0%,100%{box-shadow:0 4px 0 #c6963d,0 0 0 0 #f8cf7033}50%{box-shadow:0 4px 0 #c6963d,0 0 0 5px #f8cf7033}}
+.dob-mobile-buy{display:none}
+.dob-real-notice{position:fixed;left:14px;bottom:18px;z-index:35;display:flex;gap:9px;align-items:center;background:#fffdf8;border:1px solid #e5d4c6;border-radius:12px;padding:10px 12px;box-shadow:0 5px 20px #542e2c26;max-width:calc(100vw - 28px)}
+.dob-real-icon{display:grid;place-items:center;background:#e1f1e5;color:#287346;width:35px;height:35px;border-radius:50%;flex:none}
+.dob-real-notice strong{font-size:12px;color:var(--deep)}
+.dob-real-notice p{font-size:11px;color:var(--muted)}
+.dob-real-notice button{background:transparent;color:var(--muted);border:0;padding:5px;display:grid;place-items:center;margin-left:5px}
+@media(max-width:760px){
+ .dob-uses-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .dob-use-card{padding:6px;border-radius:11px}.dob-use-card h3{font-size:14px;margin-top:8px}.dob-use-card p{font-size:11px}
+ .dob-uses{padding-block:22px 25px}.dob-compare{padding-block:26px}.dob-compare-panel table{font-size:11px}.dob-compare-panel th,.dob-compare-panel td{padding:8px 4px}.dob-compare-panel th:first-child{width:50%;padding-left:9px}
+ .dob-mobile-buy{position:fixed;z-index:30;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#fff9ed;border-top:1px solid #e5d3b7;box-shadow:0 -3px 14px #542e2c16}
+ .dob-mobile-buy>div{display:flex;flex-direction:column;gap:1px;min-width:0}.dob-mobile-buy>div span{font-size:10px;color:var(--muted)}.dob-mobile-buy strong{font-size:13px;color:var(--deep);line-height:1.2}
+ .dob-mobile-buy .dob-button{width:auto;flex:none;min-height:41px;padding:9px 11px;background:#287346;color:white!important;box-shadow:0 3px 0 #16502f;font-size:11px!important;gap:5px}.dob-mobile-buy .dob-button svg{width:14px;height:14px}
+ .dob-footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}.dob-real-notice{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.dob-snow i,.dob-festive-divider svg,.dob-premium .dob-plan-badge::after,.dob-hero-actions .dob-button,.dob-compare-action .dob-button{animation:none!important}}
 `;
