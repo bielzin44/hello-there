@@ -110,13 +110,12 @@ function Gallery() {
 }
 function ChristmasBar() {
   const [calendar,setCalendar]=useState<{days:number|null;date:string}|null>(null);
-  const [paused,setPaused]=useState(false);
   const tickerWindow=useRef<HTMLDivElement>(null);
   const tickerStrip=useRef<HTMLDivElement>(null);
   const position=useRef(0);
   useEffect(()=>{
     const el=tickerWindow.current, strip=tickerStrip.current;
-    if(!el||!strip||paused)return;
+    if(!el||!strip)return;
     let frame=0,last=0;
     const tick=(now:number)=>{
       const elapsed=last?Math.min(now-last,50):0;
@@ -130,13 +129,6 @@ function ChristmasBar() {
     };
     frame=window.requestAnimationFrame(tick);
     return ()=>window.cancelAnimationFrame(frame);
-  },[paused]);
-  useEffect(()=>{
-    const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
-    if(preference.matches)setPaused(true);
-    const update=(event:MediaQueryListEvent)=>{if(event.matches)setPaused(true);};
-    preference.addEventListener("change",update);
-    return ()=>preference.removeEventListener("change",update);
   },[]);
   useEffect(()=>{
     const update=()=>{
@@ -154,7 +146,7 @@ function ChristmasBar() {
   const days=calendar?.days??null;
   const countdown=days===0?"FELIZ NATAL":days!==null?"FALTAM "+days+(days===1?" DIA":" DIAS")+" PARA O NATAL":"ESPECIAL DE NATAL";
   const bonus="BÔNUS EXCLUSIVOS DO KIT COMPLETO"+(calendar?" · HOJE, "+calendar.date:"");
-  return <div className={"dob-top dob-festive-bar dob-count-ticker"+(paused?" dob-ticker-paused":"")}>
+  return <div className="dob-top dob-festive-bar dob-count-ticker">
     <span className="dob-ticker-sr">{countdown} · {bonus}</span>
     <div className="dob-ticker-window" ref={tickerWindow} aria-hidden="true">
       <div className="dob-ticker-track">{[0,1].map(copy=><div className="dob-ticker-strip" ref={copy===0?tickerStrip:undefined} key={copy}>{[0,1,2,3].map(n=><div className="dob-ticker-pair" key={n}>
@@ -165,7 +157,6 @@ function ChristmasBar() {
       </div>)}</div>)}</div>
     </div>
     
-    <button type="button" className="dob-ticker-pause" onClick={()=>setPaused(v=>!v)} aria-label={paused?"Retomar faixa natalina":"Pausar faixa natalina"}>{paused?"▶":"Ⅱ"}</button>
   </div>;
 }
 
@@ -289,9 +280,9 @@ const css = `
 .dob-ticker-separator{color:#ffd878;font-size:15px;flex:none}
 
 
-.dob-ticker-pause{flex:none;width:32px;height:42px;border:0;border-left:1px solid #fff2;background:#9b1730;color:#fff1d5;font-size:13px!important;font-weight:900!important}
+
 .dob-ticker-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.dob-ticker-static{display:none}
-@media(max-width:760px){.dob-count-ticker{min-height:38px}.dob-ticker-message{font-size:11px;min-height:38px;gap:6px}.dob-ticker-message svg{width:15px;height:15px}.dob-ticker-pair{gap:17px;padding-right:17px}.dob-ticker-pause{height:38px;width:28px}}
+
+@media(max-width:760px){.dob-count-ticker{min-height:38px}.dob-ticker-message{font-size:11px;min-height:38px;gap:6px}.dob-ticker-message svg{width:15px;height:15px}.dob-ticker-pair{gap:17px;padding-right:17px}}
 
 `;
