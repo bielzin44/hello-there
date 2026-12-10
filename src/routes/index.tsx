@@ -185,8 +185,8 @@ function Plans() {
       <div className="dob-plan-intro"><h3>{p.name}</h3><strong className="dob-amount">{p.amount}</strong></div><figure className="dob-plan-art"><img src={p.image} alt={"Ilustração do "+p.name+" de mini livrinhos"} width={800} height={600} loading="lazy" decoding="async"/></figure>
       <div className="dob-price"><small>R$</small> {p.price}</div><span className="dob-payment">Pagamento único</span>
       <ul>{p.features.map(f => <li key={f}><Check size={18}/><span>{f}</span></li>)}</ul>
-      {p.url ? <a className="dob-button dob-buy" href={p.url}>QUERO O {i ? "COMPLETO" : "BÁSICO"}<ArrowRight size={18}/></a> : <button className="dob-button dob-buy" type="button" disabled>Checkout em configuração</button>}
-      <span className="dob-safe"><Lock size={13}/> Produto digital</span>
+      {p.url ? <a className="dob-button dob-buy" href={p.url}>QUERO O KIT {i ? "COMPLETO" : "BÁSICO"}<ArrowRight size={18}/></a> : <button className="dob-button dob-buy" type="button" disabled aria-label={"Quero o "+p.name+" — compra indisponível no momento"}>QUERO O KIT {i ? "COMPLETO" : "BÁSICO"}<ArrowRight size={18}/></button>}
+      <span className="dob-safe"><Lock size={13}/> {p.url?"Pagamento seguro · Produto digital":"Produto digital · Disponível em breve"}</span>
     </article>)}</div>
     <div className="dob-guarantee"><ShieldCheck size={32}/><div><strong>7 dias de garantia</strong><p>Prazo de arrependimento nas compras online.</p></div></div>
   </div></section>;
