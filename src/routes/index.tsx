@@ -109,20 +109,36 @@ function Gallery() {
   </section>;
 }
 function ChristmasBar() {
-  const [days,setDays] = useState<number|null>(null);
+  const [calendar,setCalendar]=useState<{days:number|null;date:string}|null>(null);
+  const [paused,setPaused]=useState(false);
   useEffect(()=>{
     const update=()=>{
-      const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+      const parts=new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
       const value=(type:string)=>Number(parts.find(p=>p.type===type)?.value);
       const y=value("year"),m=value("month"),d=value("day");
       const remaining=Math.round((Date.UTC(y,11,25)-Date.UTC(y,m-1,d))/86400000);
-      setDays(m===12&&remaining>=0?remaining:null);
+      setCalendar({days:m===12&&remaining>=0?remaining:null,date:String(d).padStart(2,"0")+"/"+String(m).padStart(2,"0")});
     };
     update();
-    const timer=window.setInterval(update,60000);
+    const timer=window.setInterval(update,1000);
     return ()=>window.clearInterval(timer);
   },[]);
-  return <div className="dob-top dob-festive-bar"><span className="dob-lights" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i} style={{animationDelay:(i%4)*.45+"s"}}/>)}</span><TreePine size={14}/><span>{days===0?"FELIZ NATAL · DOBRINHAS MÁGICAS":days!==null?("FALTAM "+days+(days===1?" DIA":" DIAS")+" PARA O NATAL"):"ESPECIAL DE NATAL · DOBRINHAS MÁGICAS"}</span><TreePine size={14}/><span className="dob-lights" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i} style={{animationDelay:((i+2)%4)*.45+"s"}}/>)}</span></div>;
+  const days=calendar?.days??null;
+  const countdown=days===0?"FELIZ NATAL":days!==null?"FALTAM "+days+(days===1?" DIA":" DIAS")+" PARA O NATAL":"ESPECIAL DE NATAL";
+  const bonus="BÔNUS EXCLUSIVOS DO KIT COMPLETO"+(calendar?" · HOJE, "+calendar.date:"");
+  return <div className={"dob-top dob-festive-bar dob-count-ticker"+(paused?" dob-ticker-paused":"")}>
+    <span className="dob-ticker-sr">{countdown} · {bonus}</span>
+    <div className="dob-ticker-window" aria-hidden="true">
+      <div className="dob-ticker-track">{[0,1].map(copy=><div className="dob-ticker-strip" key={copy}>{[0,1,2,3].map(n=><div className="dob-ticker-pair" key={n}>
+        <span className="dob-ticker-message"><TreePine size={17}/>{days!==null&&days>0?<span>FALTAM <strong className="dob-ticker-accent">{days} {days===1?"DIA":"DIAS"}</strong> PARA O NATAL</span>:<span>{countdown}</span>}</span>
+        <span className="dob-ticker-separator">✦</span>
+        <span className="dob-ticker-message"><Gift size={17}/><span>BÔNUS EXCLUSIVOS DO KIT COMPLETO{calendar&&<> · <strong className="dob-ticker-accent">HOJE, {calendar.date}</strong></>}</span></span>
+        <span className="dob-ticker-separator">✦</span>
+      </div>)}</div>)}</div>
+    </div>
+    <div className="dob-ticker-static" aria-hidden="true"><span>{countdown}</span><span>{bonus}</span></div>
+    <button type="button" className="dob-ticker-pause" onClick={()=>setPaused(v=>!v)} aria-label={paused?"Retomar faixa natalina":"Pausar faixa natalina"}>{paused?"▶":"Ⅱ"}</button>
+  </div>;
 }
 
 function ExtraShowcase() {
@@ -232,4 +248,22 @@ const css = `
 .dob-plan .dob-price{margin-top:15px}
 @media(max-width:760px){.dob-lights{gap:5px;margin:0 2px}.dob-lights i{width:4px;height:5px}.dob-lights i:nth-child(n+4){display:none}.dob-extra-section{padding-block:25px}.dob-extra-grid{grid-template-columns:minmax(0,1fr);gap:24px;max-width:550px}.dob-extra-heading{min-height:0;margin-bottom:11px}.dob-extra-heading h2{font-size:25px}.dob-extra-heading p{font-size:13px}.dob-extra-art{border-radius:12px}.dob-extra-action{padding-top:18px}.dob-extra-action .dob-button{width:min(100%,440px)}.dob-plan-intro .dob-amount{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.dob-lights i{animation:none!important}}
+
+/* Continuous seasonal ticker. No flash, layout movement or horizontal page overflow. */
+.dob-count-ticker{display:flex;align-items:center;gap:0;width:100%;padding:0;background:linear-gradient(90deg,#a50e29,#cf233c 50%,#a50e29);color:#fffaf3;min-height:42px;box-shadow:inset 0 -1px #f7cc6870;letter-spacing:.045em;position:relative}
+.dob-ticker-window{overflow:hidden;flex:1;min-width:0}
+.dob-ticker-track{display:flex;width:max-content;max-width:none;animation:dob-ticker-scroll 64s linear infinite;will-change:transform}
+.dob-ticker-strip,.dob-ticker-pair{display:flex;align-items:center;flex:none}
+.dob-ticker-pair{gap:22px;padding-right:22px}
+.dob-ticker-message{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px;font-weight:900;min-height:42px}
+.dob-ticker-message svg{flex:none;color:#ffde87}
+.dob-ticker-accent{color:#ffdc78;font-weight:950}
+.dob-ticker-separator{color:#ffd878;font-size:15px;flex:none}
+@keyframes dob-ticker-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.dob-ticker-paused .dob-ticker-track{animation-play-state:paused}
+.dob-ticker-pause{flex:none;width:32px;height:42px;border:0;border-left:1px solid #fff2;background:#9b1730;color:#fff1d5;font-size:13px!important;font-weight:900!important}
+.dob-ticker-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dob-ticker-static{display:none}
+@media(max-width:760px){.dob-count-ticker{min-height:38px}.dob-ticker-message{font-size:11px;min-height:38px;gap:6px}.dob-ticker-message svg{width:15px;height:15px}.dob-ticker-pair{gap:17px;padding-right:17px}.dob-ticker-track{animation-duration:52s}.dob-ticker-pause{height:38px;width:28px}}
+@media(prefers-reduced-motion:reduce){.dob-ticker-window,.dob-ticker-pause{display:none}.dob-ticker-static{display:flex;flex:1;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:8px 12px;font-size:11px}.dob-ticker-static span+span{color:#ffdc78}}
 `;
