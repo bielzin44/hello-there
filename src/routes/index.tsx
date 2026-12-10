@@ -56,7 +56,6 @@ const galleryOrder = (() => {
 function Gallery() {
   const viewport = useRef<HTMLDivElement>(null);
   const firstStrip = useRef<HTMLDivElement>(null);
-  const [paused,setPaused] = useState(false);
   const [selected,setSelected] = useState<Theme|null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const lastTrigger = useRef<HTMLButtonElement|null>(null);
@@ -69,7 +68,7 @@ function Gallery() {
   useEffect(() => {
     const el=viewport.current;
     const strip=firstStrip.current;
-    if(!el||!strip||paused||selected)return;
+    if(!el||!strip||selected)return;
     let frame=0,last=0,position=el.scrollLeft,applied=el.scrollLeft;
     const tick=(now:number)=>{
       const elapsed=last?Math.min(now-last,50):0;
@@ -88,7 +87,7 @@ function Gallery() {
     };
     frame=window.requestAnimationFrame(tick);
     return ()=>window.cancelAnimationFrame(frame);
-  },[paused,selected]);
+  },[selected]);
   const manual=()=>{interactingUntil.current=performance.now()+3500;};
   return <section className="dob-section dob-gallery-section dob-moving-gallery" id="temas">
     <div className="dob-wrap">
@@ -103,7 +102,6 @@ function Gallery() {
           </div>)}
         </div>
       </div>
-      <div className="dob-loop-foot"><span>Temas de Natal, princesas, heróis e muito mais.</span><button className="dob-loop-pause" type="button" onClick={()=>setPaused(v=>!v)}>{paused?"Retomar":"Pausar vitrine"}</button></div>
       <dialog ref={dialog} className="dob-dialog" aria-label={selected?.title||"Tema selecionado"} onClose={()=>{setSelected(null);lastTrigger.current?.focus();}} onClick={e=>{if(e.target===e.currentTarget)setSelected(null);}}>{selected&&<><div className="dob-dialog-head"><strong>{selected.title}</strong><button type="button" aria-label="Fechar" onClick={()=>setSelected(null)}><X size={24}/></button></div><Sheet item={selected}/></>}</dialog>
     </div>
   </section>;
@@ -343,9 +341,9 @@ const css = `
 .dob-loop-card{width:clamp(200px,23vw,249px);flex:0 0 auto;min-width:0;scroll-margin:8px;text-align:left}
 .dob-loop-card .dob-theme-title{justify-content:flex-start;min-height:29px}
 .dob-loop-card .dob-theme-art{width:100%}
-.dob-loop-foot{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;color:var(--muted);font-size:11px;text-align:center;margin-top:10px}
-.dob-loop-pause{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:10px!important;padding:4px}
-@media(max-width:760px){.dob-loop-strip{gap:9px;padding-right:9px}.dob-loop-card{width:clamp(145px,44vw,205px)}.dob-loop-foot{font-size:10px;margin-top:6px}.dob-moving-gallery .dob-heading{margin-bottom:13px}}
+
+
+@media(max-width:760px){.dob-loop-strip{gap:9px;padding-right:9px}.dob-loop-card{width:clamp(145px,44vw,205px)}.dob-moving-gallery .dob-heading{margin-bottom:13px}}
 
 /* Final Christmas accents and price-independent product art. */
 .dob-festive-bar{position:relative;overflow:hidden;min-height:32px}
