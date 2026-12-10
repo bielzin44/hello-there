@@ -44,22 +44,73 @@ function Demo() {
   </div>;
 }
 
+// Interleave the actual collection so Christmas and other characters appear throughout the loop.
+const galleryOrder = (() => {
+  const groups = categories.filter(c=>c!=="Todos").map(c=>themes.filter(t=>t.category===c));
+  const result:Theme[] = featured.map(byId);
+  const seen = new Set(result.map(t=>t.src));
+  const max = Math.max(...groups.map(g=>g.length));
+  for(let i=0;i<max;i++) for(const g of groups) {
+    const t=g[i];
+    if(t&&!seen.has(t.src)){result.push(t);seen.add(t.src);}
+  }
+  return result;
+})();
+
 function Gallery() {
-  const [category,setCategory] = useState("Todos");
-  const [expanded,setExpanded] = useState(false);
+  const viewport = useRef<HTMLDivElement>(null);
+  const firstStrip = useRef<HTMLDivElement>(null);
+  const [paused,setPaused] = useState(false);
   const [selected,setSelected] = useState<Theme|null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const lastTrigger = useRef<HTMLButtonElement|null>(null);
-  useEffect(() => { const d = dialog.current; if (selected && d && !d.open) d.showModal(); else if (!selected && d?.open) d.close(); }, [selected]);
-  const all = category === "Todos" ? themes : themes.filter(t => t.category === category);
-  const visible = expanded ? all : category === "Todos" ? featured.map(byId) : all.slice(0,8);
-  return <section className="dob-section dob-gallery-section" id="temas"><div className="dob-wrap">
-    <div className="dob-heading"><span className="dob-kicker"><Gift size={15}/> Natal e muito mais</span><h2>Uma coleção inteira de diversão</h2><p>Escolha entre os personagens favoritos e os temas especiais de Natal.</p></div>
-    <div className="dob-tabs" role="group" aria-label="Categorias dos livrinhos">{categories.map(c => <button type="button" key={c} aria-pressed={category===c} onClick={() => {setCategory(c);setExpanded(false);}}>{c === "Desenhos e personagens" ? "Desenhos" : c}</button>)}</div>
-    <div className="dob-gallery">{visible.map((item,i) => <button className="dob-theme" style={{background:tints[i%tints.length]}} type="button" key={item.src} onClick={e => {lastTrigger.current=e.currentTarget;setSelected(item);}}><span className="dob-theme-art"><Sheet item={item}/>{item.category === "Natal" && <span className="dob-theme-natal"><TreePine size={12}/> Natal</span>}</span><span className="dob-theme-title"><strong>{item.title}</strong><span aria-hidden="true">+</span></span></button>)}</div>
-    {all.length > 8 && <button type="button" className="dob-more" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? "Mostrar menos" : "Ver mais temas"}<ChevronDown size={17} className={expanded ? "dob-flip" : ""}/></button>}
-    <dialog ref={dialog} className="dob-dialog" aria-label={selected?.title || "Tema selecionado"} onClose={() => {setSelected(null);lastTrigger.current?.focus();}} onClick={e => {if (e.target===e.currentTarget) setSelected(null);}}>{selected && <><div className="dob-dialog-head"><strong>{selected.title}</strong><button type="button" aria-label="Fechar" onClick={() => setSelected(null)}><X size={24}/></button></div><Sheet item={selected}/></>}</dialog>
-  </div></section>;
+  const interactingUntil = useRef(0);
+  useEffect(() => {
+    const d=dialog.current;
+    if(selected&&d&&!d.open)d.showModal();
+    else if(!selected&&d?.open)d.close();
+  },[selected]);
+  useEffect(() => {
+    const el=viewport.current;
+    const strip=firstStrip.current;
+    if(!el||!strip||paused||selected)return;
+    let frame=0,last=0,position=el.scrollLeft,applied=el.scrollLeft;
+    const tick=(now:number)=>{
+      const elapsed=last?Math.min(now-last,50):0;
+      last=now;
+      const width=strip.getBoundingClientRect().width;
+      if(now<interactingUntil.current){
+        position=el.scrollLeft;
+        applied=el.scrollLeft;
+      }else if(width>0){
+        if(Math.abs(el.scrollLeft-applied)>2)position=el.scrollLeft;
+        position=(position+elapsed*0.042)%width;
+        el.scrollLeft=position;
+        applied=el.scrollLeft;
+      }
+      frame=window.requestAnimationFrame(tick);
+    };
+    frame=window.requestAnimationFrame(tick);
+    return ()=>window.cancelAnimationFrame(frame);
+  },[paused,selected]);
+  const manual=()=>{interactingUntil.current=performance.now()+3500;};
+  return <section className="dob-section dob-gallery-section dob-moving-gallery" id="temas">
+    <div className="dob-wrap">
+      <div className="dob-heading"><span className="dob-kicker"><Gift size={15}/> Natal e muito mais</span><h2>Uma coleção inteira de diversão</h2><p>Conheça os livrinhos que vão encantar a criançada!</p></div>
+      <div className="dob-loop-viewport" ref={viewport} onPointerDown={manual} onPointerUp={manual} onTouchMove={manual} onWheel={manual} aria-label="Vitrine de livrinhos para colorir">
+        <div className="dob-loop-track">
+          {[0,1].map(copy=><div className="dob-loop-strip" ref={copy===0?firstStrip:undefined} key={copy} aria-hidden={copy===1||undefined}>
+            {galleryOrder.map((item,i)=><button className="dob-theme dob-loop-card" style={{background:tints[i%tints.length]}} type="button" key={item.src} tabIndex={copy===1?-1:0} onFocus={manual} onClick={e=>{lastTrigger.current=e.currentTarget;setSelected(item);}}>
+              <span className="dob-theme-art"><Sheet item={item} eager={i<8}/>{item.category==="Natal"&&<span className="dob-theme-natal"><TreePine size={12}/> Natal</span>}</span>
+              <span className="dob-theme-title"><strong>{item.title}</strong></span>
+            </button>)}
+          </div>)}
+        </div>
+      </div>
+      <div className="dob-loop-foot"><span>Temas de Natal, princesas, heróis e muito mais.</span><button className="dob-loop-pause" type="button" onClick={()=>setPaused(v=>!v)}>{paused?"Retomar":"Pausar vitrine"}</button></div>
+      <dialog ref={dialog} className="dob-dialog" aria-label={selected?.title||"Tema selecionado"} onClose={()=>{setSelected(null);lastTrigger.current?.focus();}} onClick={e=>{if(e.target===e.currentTarget)setSelected(null);}}>{selected&&<><div className="dob-dialog-head"><strong>{selected.title}</strong><button type="button" aria-label="Fechar" onClick={()=>setSelected(null)}><X size={24}/></button></div><Sheet item={selected}/></>}</dialog>
+    </div>
+  </section>;
 }
 function Plans() {
   const plans = [
@@ -116,4 +167,17 @@ const css = `
 .dob-auto-step svg{flex:none;width:17px;height:17px}
 @media(max-width:760px){.dob-auto-step{padding:7px 3px;gap:3px;font-size:9px}.dob-auto-step svg{width:14px;height:14px}}
 @media(max-width:350px){.dob-auto-step{font-size:8px}.dob-auto-step svg{width:12px;height:12px}}
+
+/* Horizontal product showcase: driven by scroll position rather than CSS animations. */
+.dob-moving-gallery .dob-heading{margin-bottom:18px}
+.dob-loop-viewport{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-behavior:auto!important;padding:4px 0 8px;overscroll-behavior-inline:contain}
+.dob-loop-viewport::-webkit-scrollbar{display:none}
+.dob-loop-track{display:flex;width:max-content;max-width:none;align-items:stretch}
+.dob-loop-strip{display:flex;flex:none;gap:13px;padding-right:13px;align-items:stretch}
+.dob-loop-card{width:clamp(200px,23vw,249px);flex:0 0 auto;min-width:0;scroll-margin:8px;text-align:left}
+.dob-loop-card .dob-theme-title{justify-content:flex-start;min-height:29px}
+.dob-loop-card .dob-theme-art{width:100%}
+.dob-loop-foot{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;color:var(--muted);font-size:11px;text-align:center;margin-top:10px}
+.dob-loop-pause{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:10px!important;padding:4px}
+@media(max-width:760px){.dob-loop-strip{gap:9px;padding-right:9px}.dob-loop-card{width:clamp(145px,44vw,205px)}.dob-loop-foot{font-size:10px;margin-top:6px}.dob-moving-gallery .dob-heading{margin-bottom:13px}}
 `;
