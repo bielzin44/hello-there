@@ -111,13 +111,41 @@ function Gallery() {
 function ChristmasBar() {
   const [calendar,setCalendar]=useState<{days:number|null;date:string}|null>(null);
   const [paused,setPaused]=useState(false);
+  const tickerWindow=useRef<HTMLDivElement>(null);
+  const tickerStrip=useRef<HTMLDivElement>(null);
+  const position=useRef(0);
+  useEffect(()=>{
+    const el=tickerWindow.current, strip=tickerStrip.current;
+    if(!el||!strip||paused)return;
+    let frame=0,last=0;
+    const tick=(now:number)=>{
+      const elapsed=last?Math.min(now-last,50):0;
+      last=now;
+      const width=strip.getBoundingClientRect().width;
+      if(width>0){
+        position.current=(position.current+elapsed*.065)%width;
+        el.scrollLeft=position.current;
+      }
+      frame=window.requestAnimationFrame(tick);
+    };
+    frame=window.requestAnimationFrame(tick);
+    return ()=>window.cancelAnimationFrame(frame);
+  },[paused]);
+  useEffect(()=>{
+    const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
+    if(preference.matches)setPaused(true);
+    const update=(event:MediaQueryListEvent)=>{if(event.matches)setPaused(true);};
+    preference.addEventListener("change",update);
+    return ()=>preference.removeEventListener("change",update);
+  },[]);
   useEffect(()=>{
     const update=()=>{
       const parts=new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
       const value=(type:string)=>Number(parts.find(p=>p.type===type)?.value);
       const y=value("year"),m=value("month"),d=value("day");
       const remaining=Math.round((Date.UTC(y,11,25)-Date.UTC(y,m-1,d))/86400000);
-      setCalendar({days:m===12&&remaining>=0?remaining:null,date:String(d).padStart(2,"0")+"/"+String(m).padStart(2,"0")});
+      const next={days:m===12&&remaining>=0?remaining:null,date:String(d).padStart(2,"0")+"/"+String(m).padStart(2,"0")};
+      setCalendar(old=>old&&old.days===next.days&&old.date===next.date?old:next);
     };
     update();
     const timer=window.setInterval(update,1000);
@@ -128,15 +156,15 @@ function ChristmasBar() {
   const bonus="BÔNUS EXCLUSIVOS DO KIT COMPLETO"+(calendar?" · HOJE, "+calendar.date:"");
   return <div className={"dob-top dob-festive-bar dob-count-ticker"+(paused?" dob-ticker-paused":"")}>
     <span className="dob-ticker-sr">{countdown} · {bonus}</span>
-    <div className="dob-ticker-window" aria-hidden="true">
-      <div className="dob-ticker-track">{[0,1].map(copy=><div className="dob-ticker-strip" key={copy}>{[0,1,2,3].map(n=><div className="dob-ticker-pair" key={n}>
+    <div className="dob-ticker-window" ref={tickerWindow} aria-hidden="true">
+      <div className="dob-ticker-track">{[0,1].map(copy=><div className="dob-ticker-strip" ref={copy===0?tickerStrip:undefined} key={copy}>{[0,1,2,3].map(n=><div className="dob-ticker-pair" key={n}>
         <span className="dob-ticker-message"><TreePine size={17}/>{days!==null&&days>0?<span>FALTAM <strong className="dob-ticker-accent">{days} {days===1?"DIA":"DIAS"}</strong> PARA O NATAL</span>:<span>{countdown}</span>}</span>
         <span className="dob-ticker-separator">✦</span>
         <span className="dob-ticker-message"><Gift size={17}/><span>BÔNUS EXCLUSIVOS DO KIT COMPLETO{calendar&&<> · <strong className="dob-ticker-accent">HOJE, {calendar.date}</strong></>}</span></span>
         <span className="dob-ticker-separator">✦</span>
       </div>)}</div>)}</div>
     </div>
-    <div className="dob-ticker-static" aria-hidden="true"><span>{countdown}</span><span>{bonus}</span></div>
+    
     <button type="button" className="dob-ticker-pause" onClick={()=>setPaused(v=>!v)} aria-label={paused?"Retomar faixa natalina":"Pausar faixa natalina"}>{paused?"▶":"Ⅱ"}</button>
   </div>;
 }
@@ -251,19 +279,19 @@ const css = `
 
 /* Continuous seasonal ticker. No flash, layout movement or horizontal page overflow. */
 .dob-count-ticker{display:flex;align-items:center;gap:0;width:100%;padding:0;background:linear-gradient(90deg,#a50e29,#cf233c 50%,#a50e29);color:#fffaf3;min-height:42px;box-shadow:inset 0 -1px #f7cc6870;letter-spacing:.045em;position:relative}
-.dob-ticker-window{overflow:hidden;flex:1;min-width:0}
-.dob-ticker-track{display:flex;width:max-content;max-width:none;animation:dob-ticker-scroll 64s linear infinite;will-change:transform}
+.dob-ticker-window{overflow:hidden;flex:1;min-width:0;scroll-behavior:auto!important;scrollbar-width:none}.dob-ticker-window::-webkit-scrollbar{display:none}
+.dob-ticker-track{display:flex;width:max-content;max-width:none;animation:none!important;transform:none!important}
 .dob-ticker-strip,.dob-ticker-pair{display:flex;align-items:center;flex:none}
 .dob-ticker-pair{gap:22px;padding-right:22px}
 .dob-ticker-message{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px;font-weight:900;min-height:42px}
 .dob-ticker-message svg{flex:none;color:#ffde87}
 .dob-ticker-accent{color:#ffdc78;font-weight:950}
 .dob-ticker-separator{color:#ffd878;font-size:15px;flex:none}
-@keyframes dob-ticker-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.dob-ticker-paused .dob-ticker-track{animation-play-state:paused}
+
+
 .dob-ticker-pause{flex:none;width:32px;height:42px;border:0;border-left:1px solid #fff2;background:#9b1730;color:#fff1d5;font-size:13px!important;font-weight:900!important}
 .dob-ticker-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .dob-ticker-static{display:none}
-@media(max-width:760px){.dob-count-ticker{min-height:38px}.dob-ticker-message{font-size:11px;min-height:38px;gap:6px}.dob-ticker-message svg{width:15px;height:15px}.dob-ticker-pair{gap:17px;padding-right:17px}.dob-ticker-track{animation-duration:52s}.dob-ticker-pause{height:38px;width:28px}}
-@media(prefers-reduced-motion:reduce){.dob-ticker-window,.dob-ticker-pause{display:none}.dob-ticker-static{display:flex;flex:1;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:8px 12px;font-size:11px}.dob-ticker-static span+span{color:#ffdc78}}
+@media(max-width:760px){.dob-count-ticker{min-height:38px}.dob-ticker-message{font-size:11px;min-height:38px;gap:6px}.dob-ticker-message svg{width:15px;height:15px}.dob-ticker-pair{gap:17px;padding-right:17px}.dob-ticker-pause{height:38px;width:28px}}
+
 `;
