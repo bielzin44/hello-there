@@ -181,14 +181,15 @@ function Plans() {
   return <section className="dob-offer dob-section" id="pacote-basico"><span id="oferta"/><div className="dob-wrap">
     <div className="dob-heading"><span className="dob-kicker"><Gift size={15}/> Escolha seu presente</span><h2>Qual kit combina com você?</h2><p>Pagamento único. Coleção de Natal nos dois kits.</p></div>
     <div className="dob-plans">{plans.map((p,i) => <article key={p.name} className={"dob-plan" + (i ? " dob-premium" : "")}>
-      <div className="dob-plan-badge">{i ? "MAIS TEMAS POR APENAS R$ 5 A MAIS" : "PARA COMEÇAR A CRIAR"}</div>
+      <div className="dob-plan-badge">{i ? "★ MELHOR CUSTO-BENEFÍCIO" : "KIT ESSENCIAL"}</div>
       <div className="dob-plan-intro"><h3>{p.name}</h3><strong className="dob-amount">{p.amount}</strong></div><figure className="dob-plan-art"><img src={p.image} alt={"Ilustração do "+p.name+" de mini livrinhos"} width={800} height={600} loading="lazy" decoding="async"/></figure>
-      <div className="dob-price"><small>R$</small> {p.price}</div><span className="dob-payment">Pagamento único</span>
+      <div className="dob-plan-contents">Veja o que está incluso:</div>
       <ul>{p.features.map(f => <li key={f}><Check size={18}/><span>{f}</span></li>)}</ul>
+      <div className="dob-plan-purchase"><div className="dob-plan-price-row"><div className="dob-price"><small>R$</small> {p.price}</div><div className="dob-plan-payment"><span>Pagamento único</span>{i===1&&<strong>Apenas R$ 5 a mais</strong>}</div></div>
       {p.url ? <a className="dob-button dob-buy" href={p.url}>QUERO O KIT {i ? "COMPLETO" : "BÁSICO"}<ArrowRight size={18}/></a> : <button className="dob-button dob-buy" type="button" disabled aria-label={"Quero o "+p.name+" — compra indisponível no momento"}>QUERO O KIT {i ? "COMPLETO" : "BÁSICO"}<ArrowRight size={18}/></button>}
-      <span className="dob-safe"><Lock size={13}/> {p.url?"Pagamento seguro · Produto digital":"Produto digital · Disponível em breve"}</span>
+      <span className="dob-safe"><ShieldCheck size={13}/> Garantia de 7 dias <span aria-hidden="true">·</span> <Lock size={13}/> Produto digital</span></div>
     </article>)}</div>
-    <div className="dob-guarantee"><ShieldCheck size={32}/><div><strong>7 dias de garantia</strong><p>Prazo de arrependimento nas compras online.</p></div></div>
+    <div className="dob-guarantee"><ShieldCheck size={32}/><div><strong>7 dias de garantia</strong><p>Você pode solicitar o reembolso dentro de 7 dias após a compra.</p></div></div>
   </div></section>;
 }
 function Landing() {
@@ -285,4 +286,35 @@ const css = `
 
 @media(max-width:760px){.dob-count-ticker{min-height:38px}.dob-ticker-message{font-size:11px;min-height:38px;gap:6px}.dob-ticker-message svg{width:15px;height:15px}.dob-ticker-pair{gap:17px;padding-right:17px}}
 
+
+/* Final offer card layout: preserve product art, prices and checkout destinations. */
+.dob-offer{background:radial-gradient(ellipse at 50% 0%,#fff9ed 0%,#f9e7e1 70%);padding-block:36px}
+.dob-plans{max-width:860px;gap:20px;align-items:stretch}
+.dob-plan{display:flex;flex-direction:column;position:relative;padding:14px;border-radius:20px;background:#fffdf9;border:1px solid #e1d5ca;box-shadow:0 8px 24px #71332712}
+.dob-plan.dob-premium{border:2px solid #c32a3d;padding:13px;box-shadow:0 8px 26px #9d172522}
+.dob-plan .dob-plan-badge{padding:10px 8px;margin-bottom:12px;font-size:11px;letter-spacing:.06em;border-radius:11px;background:#f4e9dc;color:#795143}
+.dob-premium .dob-plan-badge{background:linear-gradient(100deg,#94172b,#cc263e);color:#fff8e8}
+.dob-plan .dob-plan-intro{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;min-height:0}
+.dob-plan h3{font-size:27px;letter-spacing:-.035em}
+.dob-plan-intro .dob-amount{font-size:12px;font-weight:850;color:#8e2639;background:#fae8e3;border-radius:20px;padding:5px 10px}
+.dob-premium .dob-plan-intro .dob-amount{background:#fbe8ae;color:#805018}
+.dob-plan .dob-plan-art img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;border:1px solid #f2e2cc;border-radius:12px}
+.dob-plan-contents{font-size:12px;font-weight:850;color:var(--deep);margin:15px 4px 0}
+.dob-plan ul{flex:1;margin:4px 4px 13px;padding:0}
+.dob-plan li{border-bottom:1px solid #f0e8df;padding:8px 0;font-size:13px;line-height:1.4}
+.dob-plan li:last-child{border-bottom:0}
+.dob-plan-purchase{background:#f9f1e7;border:1px solid #eddfd1;border-radius:14px;padding:12px}
+.dob-premium .dob-plan-purchase{background:#fff3d5;border-color:#efd9a2}
+.dob-plan-price-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 12px;padding:0 0 12px;text-align:center}
+.dob-plan .dob-price{margin:0;font-size:clamp(38px,5vw,49px);line-height:1;color:var(--deep);white-space:nowrap}
+.dob-plan .dob-price small{font-size:20px;font-weight:750}
+.dob-plan-payment{display:flex;flex-direction:column;gap:3px;font-size:11px;line-height:1.4;color:var(--muted)}
+.dob-plan-payment strong{color:#24653d;font-size:11px;font-weight:800}
+.dob-plan .dob-buy{border:0;border-radius:11px;min-height:54px;font-size:13px!important;font-weight:850;letter-spacing:.02em;justify-content:center}
+.dob-plan .dob-buy:disabled{opacity:1;cursor:not-allowed}
+.dob-plan .dob-safe{font-size:10px;gap:4px;flex-wrap:wrap;line-height:1.4;margin-top:12px}
+.dob-plan .dob-safe svg{color:var(--green);flex:none}
+.dob-guarantee{max-width:620px;background:#fffdf9;border:1px solid #e9d9c9;border-radius:14px;padding:15px 18px;margin-top:22px;justify-content:center}
+.dob-guarantee strong{font-size:14px}
+@media(max-width:760px){.dob-offer{padding-block:28px}.dob-plans{max-width:440px;gap:17px}.dob-plan{padding:12px}.dob-plan.dob-premium{padding:11px}.dob-plan h3{font-size:25px}.dob-plan .dob-plan-badge{font-size:10px}.dob-plan .dob-price{font-size:43px}.dob-plan-purchase{padding:11px}.dob-guarantee{padding:12px;max-width:440px}}
 `;
