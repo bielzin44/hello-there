@@ -173,8 +173,8 @@ function ExtraShowcase() {
 
 function Plans() {
   const plans = [
-    { name: "Kit Básico", amount: "+600 temas", price: "12,90", image: "/images/natal/kit-basico-natal.webp", features: ["Mini livrinhos em PDF", "Coleção de Natal incluída", "Imprima quantas vezes quiser"], url: checkout.basic },
-    { name: "Kit Completo", amount: "+800 temas", price: "17,90", image: "/images/natal/kit-completo-natal.webp", features: ["Tudo do Básico + 200 temas exclusivos", "+20 jogos bíblicos e +150 artes pixel", "Videoaula da dobra e Canva editável", "Acesso vitalício e atualizações semanais"], url: checkout.full },
+    { name: "Kit Básico", amount: "+600 temas", price: "11,90", image: "/images/natal/kit-basico-natal.webp", features: ["Mini livrinhos em PDF", "Coleção de Natal incluída", "Imprima quantas vezes quiser"], url: checkout.basic },
+    { name: "Kit Completo", amount: "+800 temas", price: "15,90", image: "/images/natal/kit-completo-natal.webp", features: ["Tudo do Básico + 200 temas exclusivos", "+20 jogos bíblicos e +150 artes pixel", "Videoaula da dobra e Canva editável", "Acesso vitalício e atualizações semanais"], url: checkout.full },
   ];
   return <section className="dob-offer dob-section" id="pacote-basico"><span id="oferta"/><div className="dob-wrap">
     <div className="dob-heading"><span className="dob-kicker"><Gift size={15}/> Escolha seu presente</span><h2>Qual kit combina com você?</h2><p>Pagamento único. Coleção de Natal nos dois kits.</p></div>
@@ -183,7 +183,7 @@ function Plans() {
       <div className="dob-plan-intro"><h3>{p.name}</h3><strong className="dob-amount">{p.amount}</strong></div><figure className="dob-plan-art"><img src={p.image} alt={"Ilustração do "+p.name+" de mini livrinhos"} width={800} height={600} loading="lazy" decoding="async"/></figure>
       <div className="dob-plan-contents">Veja o que está incluso:</div>
       <ul>{p.features.map(f => <li key={f}><Check size={18}/><span>{f}</span></li>)}</ul>
-      <div className="dob-plan-purchase"><div className="dob-plan-price-row"><div className="dob-price"><small>R$</small> {p.price}</div><div className="dob-plan-payment"><span>Pagamento único</span>{i===1&&<strong>Apenas R$ 5 a mais</strong>}</div></div>
+      <div className="dob-plan-purchase"><div className="dob-plan-price-row"><div className="dob-price"><small>R$</small> {p.price}</div><div className="dob-plan-payment"><span>Pagamento único</span>{i===1&&<strong>Apenas R$ 4 a mais</strong>}</div></div>
       {p.url ? <a className="dob-button dob-buy" href={p.url}>QUERO O KIT {i ? "COMPLETO" : "BÁSICO"}<ArrowRight size={18}/></a> : <button className="dob-button dob-buy" type="button" disabled aria-label={"Quero o "+p.name+" — compra indisponível no momento"}>QUERO O KIT {i ? "COMPLETO" : "BÁSICO"}<ArrowRight size={18}/></button>}
       <span className="dob-safe"><ShieldCheck size={13}/> Garantia de 7 dias <span aria-hidden="true">·</span> <Lock size={13}/> Produto digital</span></div>
     </article>)}</div>
@@ -218,8 +218,8 @@ function KitComparison() {
   ] as const;
   const cell=(v:string|boolean)=>typeof v==="string"?v:v?<Check size={17} aria-label="Incluído"/>:<span aria-label="Não incluído">—</span>;
   return <section className="dob-section dob-compare" aria-labelledby="dob-compare-title"><div className="dob-wrap">
-    <div className="dob-heading"><span className="dob-kicker"><Sparkles size={15}/> Compare os kits</span><h2 id="dob-compare-title">Mais diversão por apenas R$ 5 a mais</h2><p>Confira a diferença entre as duas opções.</p></div>
-    <div className="dob-compare-panel"><table><thead><tr><th scope="col">Você recebe</th><th scope="col">Básico</th><th scope="col">Completo</th></tr></thead><tbody>{rows.map(([name,basic,full])=><tr key={name}><th scope="row">{name}</th><td>{cell(basic)}</td><td>{cell(full)}</td></tr>)}</tbody><tfoot><tr><th scope="row">Pagamento único</th><td>R$ 12,90</td><td>R$ 17,90</td></tr></tfoot></table></div>
+    <div className="dob-heading"><span className="dob-kicker"><Sparkles size={15}/> Compare os kits</span><h2 id="dob-compare-title">Mais diversão por apenas R$ 4 a mais</h2><p>Confira a diferença entre as duas opções.</p></div>
+    <div className="dob-compare-panel"><table><thead><tr><th scope="col">Você recebe</th><th scope="col">Básico</th><th scope="col">Completo</th></tr></thead><tbody>{rows.map(([name,basic,full])=><tr key={name}><th scope="row">{name}</th><td>{cell(basic)}</td><td>{cell(full)}</td></tr>)}</tbody><tfoot><tr><th scope="row">Pagamento único</th><td>R$ 11,90</td><td>R$ 15,90</td></tr></tfoot></table></div>
     <div className="dob-compare-action"><BuyLink>ESCOLHER MEU KIT</BuyLink></div>
   </div></section>;
 }
@@ -244,7 +244,7 @@ function MobileKitBar() {
     update();window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);
     return ()=>{window.removeEventListener("scroll",update);window.removeEventListener("resize",update);};
   },[]);
-  return visible?<aside className="dob-mobile-buy"><div><span>Especial de Natal</span><strong>A partir de R$ 12,90</strong></div><BuyLink>QUERO MEU KIT</BuyLink></aside>:null;
+  return visible?<aside className="dob-mobile-buy"><div><span>Especial de Natal</span><strong>A partir de R$ 11,90</strong></div><BuyLink>QUERO MEU KIT</BuyLink></aside>:null;
 }
 function ScrollPolish() {
   useEffect(()=>{
@@ -297,7 +297,7 @@ function Landing() {
       <section className="dob-hero"><SnowAccents/><div className="dob-wrap dob-hero-grid">
         <div className="dob-hero-copy"><span className="dob-hero-kicker"><Gift size={16}/> NATAL COM MAIS CORES E MENOS TELAS</span><h1>Mini livrinhos para <em>colorir e presentear!</em></h1><p>Uma folha A4 se transforma em uma lembrancinha que as crianças vão amar. Conheça os <strong>+800 temas do Kit Completo</strong>, incluindo a coleção especial de Natal.</p></div>
         <Demo/>
-        <div className="dob-hero-actions"><div className="dob-from">A partir de <strong>R$ 12,90</strong></div><BuyLink>QUERO MEUS LIVRINHOS</BuyLink><div className="dob-trust"><ShieldCheck size={16}/> 7 dias de garantia <span>·</span> Produto digital</div></div>
+        <div className="dob-hero-actions"><div className="dob-from">A partir de <strong>R$ 11,90</strong></div><BuyLink>QUERO MEUS LIVRINHOS</BuyLink><div className="dob-trust"><ShieldCheck size={16}/> 7 dias de garantia <span>·</span> Produto digital</div></div>
       </div></section>
       <div className="dob-wrap dob-benefits"><div><Printer size={23}/><span><strong>Uma folha A4</strong><small>Imprima em casa</small></span></div><div><Palette size={23}/><span><strong>+800 temas</strong><small>No Kit Completo</small></span></div><div><Gift size={23}/><span><strong>Natal incluído</strong><small>Divirta-se o ano inteiro</small></span></div></div>
       <Gallery/>
